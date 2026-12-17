@@ -6,7 +6,7 @@ import { AIError } from "@/lib/ai/http";
 import { findEl, moveItem } from "@/lib/deckOps";
 import { ensureFonts } from "@/lib/fonts";
 import { fileToDataUrl, Rect, toAsset } from "@/lib/image";
-import { imageEl, imageSlot } from "@/lib/layouts";
+import { imageEl, imageSlot, isPlaceholder } from "@/lib/layouts";
 import { hasBlockingIssues, lintSentence } from "@/lib/lint";
 import { resolveLanguage } from "@/lib/pipeline";
 import { exportPptx } from "@/lib/pptx";
@@ -152,7 +152,7 @@ export function Editor({ initial, onClose }: { initial: Deck; onClose: () => voi
   // ---- Toolbar actions ----
   const addText = () => {
     const el: TextEl = {
-      id: uid("el"), kind: "text", role: "body", name: "Text", text: lang === "ko" ? "새 텍스트를 입력하세요." : "Type your text here.",
+      id: uid("el"), kind: "text", role: "body", name: "텍스트", text: lang === "ko" ? "새 텍스트를 입력하세요." : "Type your text here.",
       x: 400, y: 300, w: 480, h: 90, fontSize: 24, fontFamily: deck.theme.bodyFont, color: deck.theme.text, bold: false,
       align: "left", valign: "top", bullets: false, lineHeight: 1.35,
     };
@@ -160,7 +160,7 @@ export function Editor({ initial, onClose }: { initial: Deck; onClose: () => voi
     select(el.id);
   };
   const addShape = () => {
-    const el: ShapeEl = { id: uid("el"), kind: "shape", shape: "roundRect", radius: 16, name: "Shape", x: 480, y: 260, w: 320, h: 200, fill: deck.theme.accent };
+    const el: ShapeEl = { id: uid("el"), kind: "shape", shape: "roundRect", radius: 16, name: "도형", x: 480, y: 260, w: 320, h: 200, fill: deck.theme.accent };
     update((d) => d.slides[index].elements.push(el));
     select(el.id);
   };
@@ -171,7 +171,7 @@ export function Editor({ initial, onClose }: { initial: Deck; onClose: () => voi
       addAsset(a);
       const w = Math.min(520, a.width);
       const h = (w * a.height) / a.width;
-      const el: ImageEl = { ...imageEl({ x: (SLIDE_W - w) / 2, y: (SLIDE_H - h) / 2, w, h }, "object", a.id, `Uploaded ${f.name}`, f.name), locked: false };
+      const el: ImageEl = { ...imageEl({ x: (SLIDE_W - w) / 2, y: (SLIDE_H - h) / 2, w, h }, "object", a.id, `업로드: ${f.name}`, f.name), locked: false };
       update((d) => d.slides[index].elements.push(el));
       select(el.id);
     } catch (e) {
@@ -180,15 +180,15 @@ export function Editor({ initial, onClose }: { initial: Deck; onClose: () => voi
   };
   const addAIObject = (description: string) => {
     const sid = slide.id;
-    return runAI(null, "Gemini is creating a new object", async (signal) => {
+    return runAI(null, "Gemini가 새 개체를 만드는 중", async (signal) => {
       const a = await generateObject({ description, theme: deck.theme, settings, signal });
       addAsset(a);
       const w = 360;
       const h = (w * a.height) / a.width;
-      const el: ImageEl = { ...imageEl({ x: SLIDE_W - w - 80, y: (SLIDE_H - h) / 2, w, h }, "object", a.id, description, "AI object"), locked: false };
+      const el: ImageEl = { ...imageEl({ x: SLIDE_W - w - 80, y: (SLIDE_H - h) / 2, w, h }, "object", a.id, description, "AI 개체"), locked: false };
       update((d) => d.slides.find((x) => x.id === sid)?.elements.push(el));
       select(el.id);
-      toast("New object added as its own transparent layer.", "ok");
+      toast("새 개체를 투명한 별도 레이어로 추가했습니다.", "ok");
     });
   };
   const slideImage = () => {
@@ -198,7 +198,7 @@ export function Editor({ initial, onClose }: { initial: Deck; onClose: () => voi
       return;
     }
     const sid = slide.id;
-    runAI(null, "Gemini is painting this slide", async (signal) => {
+    runAI(null, "Gemini가 슬라이드 그림을 그리는 중", async (signal) => {
       const { asset, prompt } = await generateSlideImage({ slide, theme: deck.theme, settings, signal });
       addAsset(asset);
       const slot = imageSlot(slide.layout) ?? { x: 0, y: 0, w: SLIDE_W, h: SLIDE_H, role: "background" as const };
@@ -206,19 +206,19 @@ export function Editor({ initial, onClose }: { initial: Deck; onClose: () => voi
       update((d) => {
         const s = d.slides.find((x) => x.id === sid);
         if (!s) return;
-        s.elements = s.elements.filter((e) => e.name !== "Image placeholder");
+        s.elements = s.elements.filter((e) => !isPlaceholder(e));
         s.elements.unshift(el);
       });
-      toast("Picture added. Select it in Layers to edit it with Gemini.", "ok");
+      toast("그림을 추가했습니다. 레이어 탭에서 선택하면 Gemini로 편집할 수 있습니다.", "ok");
     });
   };
   const doExport = async () => {
     setExporting(true);
     try {
       await exportPptx(deck);
-      toast("PPTX downloaded. In Google Slides: File > Open > Upload, or Import slides.", "ok");
+      toast("PPTX를 내려받았습니다. 구글 슬라이드에서는 파일 > 열기 > 업로드, 또는 슬라이드 가져오기를 쓰세요.", "ok");
     } catch (e) {
-      toast(`Export failed: ${errorMessage(e)}`, "error");
+      toast(`내보내기 실패: ${errorMessage(e)}`, "error");
     } finally {
       setExporting(false);
     }
@@ -245,7 +245,7 @@ export function Editor({ initial, onClose }: { initial: Deck; onClose: () => voi
         select(null);
       } else if (selected && mod && e.key.toLowerCase() === "d") {
         e.preventDefault();
-        const copy = { ...structuredClone(selected), id: uid("el"), x: selected.x + 24, y: selected.y + 24, name: `${selected.name} copy`, locked: false };
+        const copy = { ...structuredClone(selected), id: uid("el"), x: selected.x + 24, y: selected.y + 24, name: `${selected.name} 사본`, locked: false };
         update((d) => d.slides[index].elements.push(copy));
         select(copy.id);
       } else if (selected && !selected.locked && e.key.startsWith("Arrow")) {
@@ -272,30 +272,30 @@ export function Editor({ initial, onClose }: { initial: Deck; onClose: () => voi
   return (
     <div className="editor">
       <header className="ed-top">
-        <button className="btn ghost sm" onClick={onClose}>← Decks</button>
-        <input className="ed-title" value={deck.title} onChange={(e) => update((d) => { d.title = e.target.value; })} aria-label="Deck title" />
-        <span className={`save-state ${saveState}`}>{saveState === "saving" ? "Saving…" : saveState === "error" ? "Save failed" : "Saved in this browser"}</span>
+        <button className="btn ghost sm" onClick={onClose}>← 발표 자료 목록</button>
+        <input className="ed-title" value={deck.title} onChange={(e) => update((d) => { d.title = e.target.value; })} aria-label="발표 자료 제목" />
+        <span className={`save-state ${saveState}`}>{saveState === "saving" ? "저장 중…" : saveState === "error" ? "저장 실패" : "이 브라우저에 저장됨"}</span>
         <div className="ed-top-actions">
-          {deck.mode === "draft" && <Link className="pill warn" href="/settings">Draft mode: add keys for AI</Link>}
-          {deckIssues > 0 && <span className="pill" title="Sentences that fail the readability check">{deckIssues} sentence{deckIssues > 1 ? "s" : ""} flagged</span>}
-          <button className="btn ghost sm" onClick={undo} disabled={!canUndo} title="Undo (Ctrl+Z)">Undo</button>
-          <button className="btn ghost sm" onClick={redo} disabled={!canRedo} title="Redo (Ctrl+Y)">Redo</button>
-          <button className="btn sm" onClick={() => setPresenting(true)}>Present</button>
-          <button className="btn primary sm" onClick={doExport} disabled={exporting}>{exporting ? "Exporting…" : "Export PPTX"}</button>
+          {deck.mode === "draft" && <Link className="pill warn" href="/settings"title="AI를 쓰려면 설정에서 API 키를 입력하세요">초안 모드</Link>}
+          {deckIssues > 0 && <span className="pill" title="가독성 검사를 통과하지 못한 문장">문장 {deckIssues}개 표시됨</span>}
+          <button className="btn ghost sm" onClick={undo} disabled={!canUndo} title="실행 취소 (Ctrl+Z)">실행 취소</button>
+          <button className="btn ghost sm" onClick={redo} disabled={!canRedo} title="다시 실행 (Ctrl+Y)">다시 실행</button>
+          <button className="btn sm" onClick={() => setPresenting(true)}>발표하기</button>
+          <button className="btn primary sm" onClick={doExport} disabled={exporting}>{exporting ? "내보내는 중…" : "PPTX 내보내기"}</button>
         </div>
       </header>
 
       <div className="ed-body">
-        <aside className="ed-rail" aria-label="Slides">
+        <aside className="ed-rail" aria-label="슬라이드 목록">
           {deck.slides.map((s, i) => (
             <div key={s.id} className={`rail-item ${i === index ? "on" : ""}`}>
-              <button className="rail-thumb" onClick={() => { setCurrent(i); select(null); }} aria-label={`Slide ${i + 1}`}>
+              <button className="rail-thumb" onClick={() => { setCurrent(i); select(null); }} aria-label={`슬라이드 ${i + 1}`}>
                 <span className="rail-num">{i + 1}</span>
                 <SlideView slide={s} assets={deck.assets} scale={0.135} />
               </button>
               <div className="rail-move">
-                <button aria-label="Move slide up" disabled={i === 0} onClick={() => { update((d) => { d.slides = moveItem(d.slides, i, i - 1); }); setCurrent(i - 1); }}>▲</button>
-                <button aria-label="Move slide down" disabled={i === deck.slides.length - 1} onClick={() => { update((d) => { d.slides = moveItem(d.slides, i, i + 1); }); setCurrent(i + 1); }}>▼</button>
+                <button aria-label="슬라이드 위로" disabled={i === 0} onClick={() => { update((d) => { d.slides = moveItem(d.slides, i, i - 1); }); setCurrent(i - 1); }}>▲</button>
+                <button aria-label="슬라이드 아래로" disabled={i === deck.slides.length - 1} onClick={() => { update((d) => { d.slides = moveItem(d.slides, i, i + 1); }); setCurrent(i + 1); }}>▼</button>
               </div>
             </div>
           ))}
@@ -306,21 +306,21 @@ export function Editor({ initial, onClose }: { initial: Deck; onClose: () => voi
               setCurrent(index + 1);
             }}
           >
-            + Blank slide
+            + 빈 슬라이드
           </button>
         </aside>
 
         <main className="ed-main">
-          <div className="ed-tools" role="toolbar" aria-label="Insert">
-            <button className="tool" onClick={addText}>＋ Text</button>
-            <button className="tool" onClick={addShape}>＋ Shape</button>
-            <label className="tool file-btn">＋ Image<input type="file" accept="image/*" onChange={(e) => { uploadImage(e.target.files?.[0]); e.currentTarget.value = ""; }} /></label>
+          <div className="ed-tools" role="toolbar" aria-label="삽입">
+            <button className="tool" onClick={addText}>＋ 텍스트</button>
+            <button className="tool" onClick={addShape}>＋ 도형</button>
+            <label className="tool file-btn">＋ 그림<input type="file" accept="image/*" onChange={(e) => { uploadImage(e.target.files?.[0]); e.currentTarget.value = ""; }} /></label>
             <span className="tool-sep" />
-            <button className="tool gemini" onClick={() => setObjectPrompt("")}><span className="role-dot gemini" />AI object</button>
-            <button className="tool gemini" onClick={slideImage}><span className="role-dot gemini" />{imageElementOf(slide) ? "Edit slide picture" : "Generate slide picture"}</button>
+            <button className="tool gemini" onClick={() => setObjectPrompt("")}><span className="role-dot gemini" />AI 개체</button>
+            <button className="tool gemini" onClick={slideImage}><span className="role-dot gemini" />{imageElementOf(slide) ? "슬라이드 그림 편집" : "슬라이드 그림 생성"}</button>
             {busyLabels.length > 0 && <span className="busy-note"><span className="spinner" /> {busyLabels[busyLabels.length - 1]}…</span>}
           </div>
-          {region && <div className="region-hint">Region mode: drag a box on the picture, then choose an action in the right panel. Press Esc to leave.</div>}
+          {region && <div className="region-hint">영역 모드: 그림 위에 상자를 그린 뒤 오른쪽 패널에서 할 일을 고르세요. Esc를 누르면 끝납니다.</div>}
           <div className="ed-stage" ref={stageRef}>
             <SlideView
               slide={slide}
@@ -342,7 +342,7 @@ export function Editor({ initial, onClose }: { initial: Deck; onClose: () => voi
           <nav className="tabs" role="tablist">
             {(["inspect", "layers", "slide", "theme"] as Tab[]).map((t) => (
               <button key={t} role="tab" aria-selected={tab === t} className={tab === t ? "on" : ""} onClick={() => setTab(t)}>
-                {t === "inspect" ? "Inspect" : t === "layers" ? `Layers (${slide.elements.length})` : t === "slide" ? "Slide" : "Theme"}
+                {t === "inspect" ? "속성" : t === "layers" ? `레이어 (${slide.elements.length})` : t === "slide" ? "슬라이드" : "테마"}
               </button>
             ))}
           </nav>
@@ -367,12 +367,12 @@ export function Editor({ initial, onClose }: { initial: Deck; onClose: () => voi
               setObjectPrompt(null);
             }}
           >
-            <h3><span className="role-dot gemini" />New object with Gemini</h3>
-            <p className="muted small">Gemini paints one object in the deck&apos;s art style. It arrives as a separate transparent layer you can move, resize and edit on its own.</p>
-            <input autoFocus value={objectPrompt} placeholder="e.g. a small shield with a key, representing authentication" onChange={(e) => setObjectPrompt(e.target.value)} />
+            <h3><span className="role-dot gemini" />Gemini로 새 개체 만들기</h3>
+            <p className="muted small">Gemini가 발표 자료의 그림 스타일로 개체 하나를 그립니다. 투명한 별도 레이어로 들어오므로 따로 옮기고, 크기를 바꾸고, 편집할 수 있습니다.</p>
+            <input autoFocus value={objectPrompt} placeholder="예: 로그인 보안을 뜻하는 열쇠가 달린 작은 방패" onChange={(e) => setObjectPrompt(e.target.value)} />
             <div className="btn-row end">
-              <button type="button" className="btn ghost" onClick={() => setObjectPrompt(null)}>Cancel</button>
-              <button className="btn primary" disabled={!objectPrompt.trim()}>Create</button>
+              <button type="button" className="btn ghost" onClick={() => setObjectPrompt(null)}>취소</button>
+              <button className="btn primary" disabled={!objectPrompt.trim()}>만들기</button>
             </div>
           </form>
         </div>
@@ -422,7 +422,7 @@ function Presenter({ deck, start, onExit }: { deck: Deck; start: number; onExit:
   return (
     <div className="presenter" ref={ref} onClick={() => setI((x) => Math.min(deck.slides.length - 1, x + 1))}>
       <SlideView slide={deck.slides[i]} assets={deck.assets} scale={scale} />
-      <div className="presenter-count">{i + 1} / {deck.slides.length} · Esc to exit</div>
+      <div className="presenter-count">{i + 1} / {deck.slides.length} · Esc로 끝내기</div>
     </div>
   );
 }

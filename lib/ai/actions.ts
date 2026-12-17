@@ -1,5 +1,5 @@
 // AI actions the editor calls on a single object, region or text box.
-import { lintSentence } from "../lint";
+import { lintSentence, RULE_FOR_MODEL } from "../lint";
 import { imageSlot, nearestRatio } from "../layouts";
 import { Settings } from "../settings";
 import { Asset, ImageEl, Slide, Theme } from "../types";
@@ -11,7 +11,7 @@ import { editObjectPrompt, editRegionPrompt, illustrationPrompt, isolatePrompt, 
 
 export function requireKey(s: Settings, provider: "openai" | "gemini"): string {
   const k = provider === "openai" ? s.openaiKey : s.geminiKey;
-  if (!k) throw new AIError(provider, 0, `No ${provider === "openai" ? "OpenAI" : "Gemini"} API key is set.`, "Add your key on the Settings page.");
+  if (!k) throw new AIError(provider, 0, `${provider === "openai" ? "OpenAI" : "Gemini"} API 키가 없습니다.`, "설정 페이지에서 키를 입력해 주세요.");
   return k;
 }
 
@@ -86,7 +86,7 @@ async function cutoutFromModel(o: { settings: Settings; signal?: AbortSignal; im
 /** GPT rewrite of a text layer: fixes lint problems or follows a custom instruction. */
 export async function rewriteText(o: { text: string; instruction?: string; context: string; settings: Settings; lang: "en" | "ko"; signal?: AbortSignal }): Promise<string> {
   const lines = o.text.split("\n").filter((l) => l.trim());
-  const items = lines.map((l) => ({ text: l, problems: lintSentence(l).issues.map((i) => i.message) }));
+  const items = lines.map((l) => ({ text: l, problems: lintSentence(l).issues.map((i) => RULE_FOR_MODEL[i.rule]) }));
   const instruction = o.instruction?.trim()
     ? `Rewrite each line following this instruction: "${o.instruction.trim()}". Keep facts unchanged, keep complete sentences and no symbol shorthand.`
     : "Rewrite each line so that it fixes its listed problems. If a line has no problems, return it unchanged.";

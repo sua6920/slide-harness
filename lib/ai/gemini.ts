@@ -19,13 +19,13 @@ function candidateParts(r: any): any[] {
   const c = r?.candidates?.[0];
   if (!c) {
     const block = r?.promptFeedback?.blockReason;
-    throw new AIError("gemini", 200, block ? `Gemini blocked the request (${block}).` : "Gemini returned no candidates.",
-      block ? "Rephrase the instruction and try again." : undefined);
+    throw new AIError("gemini", 200, block ? `Gemini가 요청을 차단했습니다(${block}).` : "Gemini가 결과를 돌려주지 않았습니다.",
+      block ? "지시문을 다르게 표현해서 다시 시도해 주세요." : undefined);
   }
   const parts = c.content?.parts ?? [];
   if (!parts.length) {
-    throw new AIError("gemini", 200, `Gemini returned an empty answer (finish reason: ${c.finishReason ?? "unknown"}).`,
-      c.finishReason === "SAFETY" || c.finishReason === "IMAGE_SAFETY" ? "The request was filtered for safety. Rephrase it." : undefined);
+    throw new AIError("gemini", 200, `Gemini가 빈 응답을 보냈습니다(종료 사유: ${c.finishReason ?? "알 수 없음"}).`,
+      c.finishReason === "SAFETY" || c.finishReason === "IMAGE_SAFETY" ? "안전 필터에 걸렸습니다. 표현을 바꿔 주세요." : undefined);
   }
   return parts;
 }
@@ -103,7 +103,7 @@ export async function geminiImage(o: ImageRequest): Promise<ImageResult> {
   const img = out.find((p) => !p.thought && (p.inlineData?.data || p.inline_data?.data));
   if (!img) {
     const said = out.filter((p) => typeof p.text === "string").map((p) => p.text).join(" ").slice(0, 300);
-    throw new AIError("gemini", 200, `Gemini answered without an image${said ? `: "${said}"` : "."}`, "Try a more concrete instruction, or another image model in Settings.");
+    throw new AIError("gemini", 200, `Gemini가 이미지 없이 답했습니다${said ? `: "${said}"` : "."}`, "더 구체적으로 지시하거나 설정에서 다른 이미지 모델을 골라 보세요.");
   }
   const d = img.inlineData ?? img.inline_data;
   const note = out.filter((p) => !p.thought && typeof p.text === "string").map((p) => p.text).join(" ").trim() || undefined;

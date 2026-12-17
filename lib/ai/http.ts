@@ -18,11 +18,11 @@ const RETRYABLE = new Set([408, 409, 429, 500, 502, 503, 504]);
 function hintFor(provider: Provider, status: number, msg: string): string | undefined {
   const name = provider === "openai" ? "OpenAI" : "Gemini";
   if (status === 401 || status === 403 || /API key not valid|invalid_api_key|PERMISSION_DENIED/i.test(msg))
-    return `Your ${name} key was rejected. Check it on the Settings page.`;
+    return `${name} 키가 거부되었습니다. 설정 페이지에서 키를 확인해 주세요.`;
   if (status === 404 || /not found|does not exist|model_not_found|is not supported/i.test(msg))
-    return `This ${name} model is not available to your key. Open Settings, press "Load models" and pick one from the list.`;
-  if (status === 429) return `${name} rate limit or quota reached. Wait a minute, or check billing for your key.`;
-  if (status >= 500) return `${name} had a server error. Trying again usually works.`;
+    return `이 ${name} 모델은 내 키로 쓸 수 없습니다. 설정에서 "연결 확인 및 모델 불러오기"를 누르고 목록에서 고르세요.`;
+  if (status === 429) return `${name} 사용량 한도에 도달했습니다. 1분 뒤 다시 시도하거나 키의 결제 설정을 확인해 주세요.`;
+  if (status >= 500) return `${name} 서버 오류입니다. 다시 시도하면 대개 해결됩니다.`;
   return undefined;
 }
 
@@ -73,7 +73,7 @@ export async function requestJSON<T = any>(o: PostOptions): Promise<T> {
         attempt++;
         continue;
       }
-      throw new AIError(o.provider, 0, `Network error: ${(e as Error).message}`, "Check your connection and try again.");
+      throw new AIError(o.provider, 0, `네트워크 오류: ${(e as Error).message}`, "인터넷 연결을 확인하고 다시 시도해 주세요.");
     }
     clearTimeout(timer);
     o.signal?.removeEventListener("abort", onAbort);
@@ -82,7 +82,7 @@ export async function requestJSON<T = any>(o: PostOptions): Promise<T> {
       try {
         return JSON.parse(text) as T;
       } catch {
-        throw new AIError(o.provider, res.status, "The provider returned a response that is not JSON.", undefined, text.slice(0, 500));
+        throw new AIError(o.provider, res.status, "서비스가 JSON이 아닌 응답을 보냈습니다.", undefined, text.slice(0, 500));
       }
     }
     if (RETRYABLE.has(res.status) && attempt < retries) {
@@ -125,6 +125,6 @@ export function parseJSONLoose<T = any>(s: string): T {
     const start = trimmed.search(/[[{]/);
     const end = Math.max(trimmed.lastIndexOf("}"), trimmed.lastIndexOf("]"));
     if (start >= 0 && end > start) return JSON.parse(trimmed.slice(start, end + 1));
-    throw new Error("Model reply did not contain JSON.");
+    throw new Error("모델 응답에 JSON이 없습니다.");
   }
 }

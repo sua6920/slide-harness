@@ -1,18 +1,22 @@
-﻿// Layout engine: turns GPT's slot-shaped content and Gemini's design choice
+// Layout engine: turns GPT's slot-shaped content and Gemini's design choice
 // into positioned, editable layers. Geometry comes from fixed templates so
 // text never collides with images, and every text box is auto-fitted.
 import { estimateMeasure, fitFontSize, Measure } from "./fit";
 import { El, ImageEl, LayoutKind, ShapeEl, Slide, SlideContent, TextEl, TextRole, Theme, uid, SLIDE_W, SLIDE_H } from "./types";
 
+/** Name of the grey box shown where a picture will go. The old English name is still recognised for saved decks. */
+export const PLACEHOLDER_NAME = "그림 자리";
+export const isPlaceholder = (e: { name: string }) => e.name === PLACEHOLDER_NAME || e.name === "Image placeholder";
+
 export const LAYOUTS: { kind: LayoutKind; label: string; description: string }[] = [
-  { kind: "cover", label: "Cover", description: "Full-bleed image, large title and subtitle. For the first slide." },
-  { kind: "split-left", label: "Image left", description: "Image fills the left half, text on the right." },
-  { kind: "split-right", label: "Image right", description: "Text on the left, image fills the right half." },
-  { kind: "full-bleed", label: "Full-bleed panel", description: "Image behind everything, text on a solid panel." },
-  { kind: "cards", label: "Cards", description: "Headline plus one card per point. Good for 3-4 parallel ideas." },
-  { kind: "steps", label: "Steps", description: "Numbered left-to-right flow. Good for processes." },
-  { kind: "statement", label: "Statement", description: "One big sentence over an image. Good for a key insight." },
-  { kind: "closing", label: "Closing", description: "Summary of takeaways beside an image." },
+  { kind: "cover", label: "표지", description: "Full-bleed image, large title and subtitle. For the first slide." },
+  { kind: "split-left", label: "왼쪽 그림", description: "Image fills the left half, text on the right." },
+  { kind: "split-right", label: "오른쪽 그림", description: "Text on the left, image fills the right half." },
+  { kind: "full-bleed", label: "전면 그림 + 패널", description: "Image behind everything, text on a solid panel." },
+  { kind: "cards", label: "카드", description: "Headline plus one card per point. Good for 3-4 parallel ideas." },
+  { kind: "steps", label: "단계", description: "Numbered left-to-right flow. Good for processes." },
+  { kind: "statement", label: "핵심 문장", description: "One big sentence over an image. Good for a key insight." },
+  { kind: "closing", label: "마무리", description: "Summary of takeaways beside an image." },
 ];
 
 export interface ImageSlot {
@@ -109,17 +113,17 @@ export function buildSlide(i: BuildInput): Slide {
   const slot = imageSlot(i.layout);
   if (slot && i.imageAssetId) els.push(imageEl(slot, slot.role, i.imageAssetId, c.visualIdea));
   else if (slot && slot.role === "illustration")
-    els.push(shape({ name: "Image placeholder", shape: "rect", x: slot.x, y: slot.y, w: slot.w, h: slot.h, fill: t.surface }));
+    els.push(shape({ name: PLACEHOLDER_NAME, shape: "rect", x: slot.x, y: slot.y, w: slot.w, h: slot.h, fill: t.surface }));
   const points = c.points.filter((p) => p.trim());
   const bodyText = points.join("\n");
 
   switch (i.layout) {
     case "cover": {
-      if (i.imageAssetId) els.push(shape({ name: "Shade", shape: "rect", x: 0, y: 0, w: SLIDE_W, h: SLIDE_H, fill: t.background, opacity: 0.62, locked: true }));
-      els.push(shape({ name: "Accent bar", shape: "rect", x: M, y: 300, w: 64, h: 6, fill: t.accent }));
-      els.push(text(ctx, { name: "Kicker", role: "kicker", text: i.deckTitle === c.title ? (/[가-힣]/.test(c.title + c.headline) ? "프로젝트 소개" : "Project briefing") : i.deckTitle, x: M, y: 250, w: 900, h: 40, size: 20, min: 14, color: t.accent, bold: true }));
+      if (i.imageAssetId) els.push(shape({ name: "어둡게 덮개", shape: "rect", x: 0, y: 0, w: SLIDE_W, h: SLIDE_H, fill: t.background, opacity: 0.62, locked: true }));
+      els.push(shape({ name: "강조 막대", shape: "rect", x: M, y: 300, w: 64, h: 6, fill: t.accent }));
+      els.push(text(ctx, { name: "머리말", role: "kicker", text: i.deckTitle === c.title ? (/[가-힣]/.test(c.title + c.headline) ? "프로젝트 소개" : "Project briefing") : i.deckTitle, x: M, y: 250, w: 900, h: 40, size: 20, min: 14, color: t.accent, bold: true }));
       els.push(text(ctx, { name: "Title", role: "title", text: c.title, x: M, y: 324, w: 1000, h: 180, size: 72, min: 40, color: t.primary, bold: true, font: "heading" }));
-      els.push(text(ctx, { name: "Subtitle", role: "headline", text: c.headline, x: M, y: 516, w: 940, h: 110, size: 28, min: 18, color: t.text }));
+      els.push(text(ctx, { name: "부제", role: "headline", text: c.headline, x: M, y: 516, w: 940, h: 110, size: 28, min: 18, color: t.text }));
       break;
     }
     case "split-left":
@@ -130,14 +134,14 @@ export function buildSlide(i: BuildInput): Slide {
       const w = SLIDE_W - 560 - 64 - M;
       const title = i.layout === "closing" ? c.title || "Key takeaways" : c.title;
       els.push(text(ctx, { name: "Title", role: "title", text: title, x, y: 72, w, h: 120, size: 44, min: 28, color: t.primary, bold: true, font: "heading" }));
-      els.push(shape({ name: "Accent bar", shape: "rect", x, y: 204, w: 48, h: 5, fill: t.accent }));
+      els.push(shape({ name: "강조 막대", shape: "rect", x, y: 204, w: 48, h: 5, fill: t.accent }));
       els.push(text(ctx, { name: "Headline", role: "headline", text: c.headline, x, y: 228, w, h: 130, size: 26, min: 17, color: t.accent, bold: true }));
       els.push(text(ctx, { name: "Points", role: "body", text: bodyText, x, y: 372, w, h: SLIDE_H - 372 - 56, size: 21, min: 14, color: t.text, bullets: true }));
       break;
     }
     case "full-bleed": {
       const pw = 640;
-      els.push(shape({ name: "Text panel", shape: "roundRect", radius: 18, x: 56, y: 56, w: pw, h: SLIDE_H - 112, fill: t.surface, opacity: 0.93 }));
+      els.push(shape({ name: "텍스트 패널", shape: "roundRect", radius: 18, x: 56, y: 56, w: pw, h: SLIDE_H - 112, fill: t.surface, opacity: 0.93 }));
       const x = 56 + 44;
       const w = pw - 88;
       els.push(text(ctx, { name: "Title", role: "title", text: c.title, x, y: 92, w, h: 116, size: 42, min: 26, color: t.primary, bold: true, font: "heading" }));
@@ -165,7 +169,7 @@ export function buildSlide(i: BuildInput): Slide {
       const n = Math.max(1, Math.min(4, points.length));
       const gap = 32;
       const cw = (SLIDE_W - M * 2 - gap * (n - 1)) / n;
-      els.push(shape({ name: "Flow line", shape: "rect", x: M + 32, y: 299, w: SLIDE_W - M * 2 - 64, h: 3, fill: t.muted, opacity: 0.4 }));
+      els.push(shape({ name: "흐름 선", shape: "rect", x: M + 32, y: 299, w: SLIDE_W - M * 2 - 64, h: 3, fill: t.muted, opacity: 0.4 }));
       points.slice(0, 4).forEach((p, k) => {
         const cx = M + k * (cw + gap);
         els.push(shape({ name: `Step ${k + 1} marker`, shape: "ellipse", x: cx, y: 268, w: 64, h: 64, fill: t.accent }));
@@ -175,10 +179,10 @@ export function buildSlide(i: BuildInput): Slide {
       break;
     }
     case "statement": {
-      if (i.imageAssetId) els.push(shape({ name: "Shade", shape: "rect", x: 0, y: 0, w: SLIDE_W, h: SLIDE_H, fill: t.background, opacity: 0.7, locked: true }));
-      els.push(text(ctx, { name: "Kicker", role: "kicker", text: c.title, x: 160, y: 168, w: SLIDE_W - 320, h: 44, size: 22, min: 14, color: t.accent, bold: true, align: "center" }));
-      els.push(text(ctx, { name: "Statement", role: "headline", text: c.headline, x: 160, y: 228, w: SLIDE_W - 320, h: 240, size: 48, min: 26, color: t.primary, bold: true, align: "center", valign: "middle", font: "heading", lineHeight: 1.2 }));
-      els.push(text(ctx, { name: "Support", role: "body", text: points.slice(0, 2).join(" "), x: 200, y: 488, w: SLIDE_W - 400, h: 120, size: 21, min: 14, color: t.text, align: "center" }));
+      if (i.imageAssetId) els.push(shape({ name: "어둡게 덮개", shape: "rect", x: 0, y: 0, w: SLIDE_W, h: SLIDE_H, fill: t.background, opacity: 0.7, locked: true }));
+      els.push(text(ctx, { name: "머리말", role: "kicker", text: c.title, x: 160, y: 168, w: SLIDE_W - 320, h: 44, size: 22, min: 14, color: t.accent, bold: true, align: "center" }));
+      els.push(text(ctx, { name: "핵심 문장", role: "headline", text: c.headline, x: 160, y: 228, w: SLIDE_W - 320, h: 240, size: 48, min: 26, color: t.primary, bold: true, align: "center", valign: "middle", font: "heading", lineHeight: 1.2 }));
+      els.push(text(ctx, { name: "뒷받침 문장", role: "body", text: points.slice(0, 2).join(" "), x: 200, y: 488, w: SLIDE_W - 400, h: 120, size: 21, min: 14, color: t.text, align: "center" }));
       break;
     }
   }
@@ -188,7 +192,7 @@ export function buildSlide(i: BuildInput): Slide {
     const split = i.layout === "split-left" || i.layout === "split-right" || i.layout === "closing";
     const gx = i.layout === "split-left" ? 560 + 64 : i.layout === "full-bleed" ? 100 : M;
     const gw = split ? SLIDE_W - 560 - 64 - M : i.layout === "full-bleed" ? 552 : SLIDE_W - M * 2;
-    els.push(text(ctx, { name: "Glossary", role: "caption", text: g, x: gx, y: SLIDE_H - (i.layout === "full-bleed" ? 128 : 48), w: gw, h: 36, size: 14, min: 10, color: t.muted }));
+    els.push(text(ctx, { name: "용어 설명", role: "caption", text: g, x: gx, y: SLIDE_H - (i.layout === "full-bleed" ? 128 : 48), w: gw, h: 36, size: 14, min: 10, color: t.muted }));
   }
 
   return {

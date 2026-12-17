@@ -25,35 +25,35 @@ export function Inspector({ api }: { api: EditorApi }) {
   if (!el) {
     return (
       <div className="panel-empty">
-        <p>Select a layer on the slide or in the Layers tab.</p>
-        <p className="muted small">Double-click text to type on the slide. Locked layers (like background pictures) are selected from the Layers tab.</p>
+        <p>슬라이드나 레이어 탭에서 레이어를 선택하세요.</p>
+        <p className="muted small">텍스트를 두 번 클릭하면 슬라이드에서 바로 입력할 수 있습니다. 잠긴 레이어(배경 그림 등)는 레이어 탭에서 선택하세요.</p>
       </div>
     );
   }
   return (
     <div className="inspector">
       <div className="insp-head">
-        <input className="insp-name" value={el.name} onChange={(e) => api.updateEl(el.id, { name: e.target.value })} aria-label="Layer name" />
-        <span className={`kind-tag kind-${el.kind}`}>{el.kind === "image" ? (el.role === "object" ? "object" : "picture") : el.kind}</span>
+        <input className="insp-name" value={el.name} onChange={(e) => api.updateEl(el.id, { name: e.target.value })} aria-label="레이어 이름" />
+        <span className={`kind-tag kind-${el.kind}`}>{el.kind === "image" ? (el.role === "object" ? "개체" : "그림") : el.kind === "text" ? "텍스트" : "도형"}</span>
       </div>
       {el.kind === "text" && <TextProps api={api} el={el} />}
       {el.kind === "image" && <ImageProps api={api} el={el} />}
       {el.kind === "shape" && <ShapeProps api={api} el={el} />}
       <details className="insp-section" open={el.kind === "shape"}>
-        <summary>Position and layer</summary>
+        <summary>위치와 레이어</summary>
         <div className="grid4">
           <Num label="X" value={el.x} onChange={(v) => api.updateEl(el.id, { x: v })} />
           <Num label="Y" value={el.y} onChange={(v) => api.updateEl(el.id, { y: v })} />
-          <Num label="W" value={el.w} onChange={(v) => api.updateEl(el.id, { w: Math.max(8, v) })} />
-          <Num label="H" value={el.h} onChange={(v) => api.updateEl(el.id, { h: Math.max(8, v) })} />
+          <Num label="너비" value={el.w} onChange={(v) => api.updateEl(el.id, { w: Math.max(8, v) })} />
+          <Num label="높이" value={el.h} onChange={(v) => api.updateEl(el.id, { h: Math.max(8, v) })} />
         </div>
         <label className="field">
-          <span>Opacity {Math.round((el.opacity ?? 1) * 100)}%</span>
+          <span>불투명도 {Math.round((el.opacity ?? 1) * 100)}%</span>
           <input type="range" min={0} max={1} step={0.05} value={el.opacity ?? 1} onChange={(e) => api.updateEl(el.id, { opacity: Number(e.target.value) })} />
         </label>
         <div className="btn-row">
-          <button className="btn sm" onClick={() => api.updateEl(el.id, { locked: !el.locked })}>{el.locked ? "Unlock" : "Lock"}</button>
-          <button className="btn sm" onClick={() => api.updateEl(el.id, { hidden: !el.hidden })}>{el.hidden ? "Show" : "Hide"}</button>
+          <button className="btn sm" onClick={() => api.updateEl(el.id, { locked: !el.locked })}>{el.locked ? "잠금 해제" : "잠금"}</button>
+          <button className="btn sm" onClick={() => api.updateEl(el.id, { hidden: !el.hidden })}>{el.hidden ? "보이기" : "숨기기"}</button>
           <button
             className="btn sm"
             onClick={() => {
@@ -62,7 +62,7 @@ export function Inspector({ api }: { api: EditorApi }) {
               api.select(copy.id);
             }}
           >
-            Duplicate
+            복제
           </button>
           <button
             className="btn sm danger"
@@ -74,7 +74,7 @@ export function Inspector({ api }: { api: EditorApi }) {
               api.select(null);
             }}
           >
-            Delete
+            삭제
           </button>
         </div>
       </details>
@@ -96,30 +96,30 @@ function TextProps({ api, el }: { api: EditorApi; el: TextEl }) {
   const overflow = fitted() < el.fontSize;
 
   const rewrite = (custom?: string) =>
-    api.runAI(el.id, custom ? "Rewriting with GPT" : "Fixing readability with GPT", async (signal) => {
+    api.runAI(el.id, custom ? "GPT가 다시 쓰는 중" : "GPT가 가독성을 고치는 중", async (signal) => {
       const next = await rewriteText({
         text: el.text, instruction: custom, context: `${api.slide.content?.title ?? ""}: ${api.slide.content?.headline ?? ""}`,
         settings: api.settings, lang: api.lang, signal,
       });
       api.updateEl(el.id, { text: next });
-      api.toast("Text rewritten. Undo with Ctrl+Z if you prefer the old wording.", "ok");
+      api.toast("텍스트를 다시 썼습니다. 이전 문장이 낫다면 Ctrl+Z로 되돌리세요.", "ok");
     });
 
   return (
     <>
       <label className="field">
-        <span>Text {el.bullets && <em className="muted">(one bullet per line)</em>}</span>
+        <span>텍스트 {el.bullets && <em className="muted">(한 줄에 글머리 하나)</em>}</span>
         <textarea rows={Math.min(8, Math.max(3, el.text.split("\n").length + 1))} value={el.text} onChange={(e) => api.updateEl(el.id, { text: e.target.value })} />
       </label>
       {overflow && (
         <div className="note warn">
-          Text is larger than its box.{" "}
-          <button className="link" onClick={() => api.updateEl(el.id, { fontSize: fitted() })}>Shrink to fit</button>
+          텍스트가 상자보다 큽니다.{" "}
+          <button className="link" onClick={() => api.updateEl(el.id, { fontSize: fitted() })}>상자에 맞게 줄이기</button>
         </div>
       )}
       <div className="grid2">
         <label className="field">
-          <span>Font</span>
+          <span>글꼴</span>
           <select value={el.fontFamily} onChange={(e) => api.updateEl(el.id, { fontFamily: e.target.value })}>
             {Array.from(new Set([el.fontFamily, ...ALL_FONTS])).map((f) => (
               <option key={f}>{f}</option>
@@ -127,30 +127,30 @@ function TextProps({ api, el }: { api: EditorApi; el: TextEl }) {
           </select>
         </label>
         <label className="field">
-          <span>Size</span>
+          <span>크기</span>
           <input type="number" min={6} max={200} value={el.fontSize} onChange={(e) => api.updateEl(el.id, { fontSize: Number(e.target.value) || 12 })} />
         </label>
       </div>
       <div className="tool-row">
-        <input type="color" value={el.color} onChange={(e) => api.updateEl(el.id, { color: e.target.value.toUpperCase() })} aria-label="Text color" />
-        <button className={`tbtn ${el.bold ? "on" : ""}`} onClick={() => api.updateEl(el.id, { bold: !el.bold })} aria-label="Bold"><b>B</b></button>
-        <button className={`tbtn ${el.italic ? "on" : ""}`} onClick={() => api.updateEl(el.id, { italic: !el.italic })} aria-label="Italic"><i>I</i></button>
-        <button className={`tbtn ${el.bullets ? "on" : ""}`} onClick={() => api.updateEl(el.id, { bullets: !el.bullets })} aria-label="Bullets">•≡</button>
+        <input type="color" value={el.color} onChange={(e) => api.updateEl(el.id, { color: e.target.value.toUpperCase() })} aria-label="글자 색" />
+        <button className={`tbtn ${el.bold ? "on" : ""}`} onClick={() => api.updateEl(el.id, { bold: !el.bold })} aria-label="굵게"><b>B</b></button>
+        <button className={`tbtn ${el.italic ? "on" : ""}`} onClick={() => api.updateEl(el.id, { italic: !el.italic })} aria-label="기울임"><i>I</i></button>
+        <button className={`tbtn ${el.bullets ? "on" : ""}`} onClick={() => api.updateEl(el.id, { bullets: !el.bullets })} aria-label="글머리 기호">•≡</button>
         <span className="sep" />
         {(["left", "center", "right"] as const).map((a) => (
-          <button key={a} className={`tbtn ${el.align === a ? "on" : ""}`} onClick={() => api.updateEl(el.id, { align: a })} aria-label={`Align ${a}`}>
+          <button key={a} className={`tbtn ${el.align === a ? "on" : ""}`} onClick={() => api.updateEl(el.id, { align: a })} aria-label={a === "left" ? "왼쪽 정렬" : a === "center" ? "가운데 정렬" : "오른쪽 정렬"}>
             {a === "left" ? "⟸" : a === "center" ? "⟺" : "⟹"}
           </button>
         ))}
-        <select className="tselect" value={el.valign} onChange={(e) => api.updateEl(el.id, { valign: e.target.value as TextEl["valign"] })} aria-label="Vertical align">
-          <option value="top">Top</option>
-          <option value="middle">Middle</option>
-          <option value="bottom">Bottom</option>
+        <select className="tselect" value={el.valign} onChange={(e) => api.updateEl(el.id, { valign: e.target.value as TextEl["valign"] })} aria-label="세로 정렬">
+          <option value="top">위</option>
+          <option value="middle">가운데</option>
+          <option value="bottom">아래</option>
         </select>
       </div>
 
       <div className="ai-card gpt">
-        <div className="ai-card-head"><span className="role-dot gpt" />GPT editor</div>
+        <div className="ai-card-head"><span className="role-dot gpt" />GPT 편집자</div>
         {lintable && issues.length > 0 ? (
           <ul className="issues">
             {issues.map((x, i) => (
@@ -163,14 +163,14 @@ function TextProps({ api, el }: { api: EditorApi; el: TextEl }) {
             ))}
           </ul>
         ) : (
-          lintable && <p className="muted small">No readability problems found.</p>
+          lintable && <p className="muted small">가독성 문제가 없습니다.</p>
         )}
         {lintable && issues.length > 0 && (
-          <button className="btn sm gpt-btn" disabled={api.busy.has(el.id)} onClick={() => rewrite()}>Fix readability</button>
+          <button className="btn sm gpt-btn" disabled={api.busy.has(el.id)} onClick={() => rewrite()}>가독성 고치기</button>
         )}
         <div className="inline-form">
-          <input value={instruction} placeholder="e.g. simpler words, shorter, more formal" onChange={(e) => setInstruction(e.target.value)} onKeyDown={(e) => e.key === "Enter" && instruction.trim() && rewrite(instruction)} />
-          <button className="btn sm" disabled={!instruction.trim() || api.busy.has(el.id)} onClick={() => rewrite(instruction)}>Rewrite</button>
+          <input value={instruction} placeholder="예: 더 쉬운 말로, 더 짧게, 더 격식 있게" onChange={(e) => setInstruction(e.target.value)} onKeyDown={(e) => e.key === "Enter" && instruction.trim() && rewrite(instruction)} />
+          <button className="btn sm" disabled={!instruction.trim() || api.busy.has(el.id)} onClick={() => rewrite(instruction)}>다시 쓰기</button>
         </div>
       </div>
     </>
@@ -198,33 +198,33 @@ function ImageProps({ api, el }: { api: EditorApi; el: ImageEl }) {
   };
 
   const regionInImage = () => {
-    if (!regionRect || !asset) throw new Error("Drag on the picture to select a region first.");
-    if (regionRect.w < 8 || regionRect.h < 8) throw new Error("The selected region is too small.");
+    if (!regionRect || !asset) throw new Error("먼저 그림 위를 드래그해서 영역을 선택하세요.");
+    if (regionRect.w < 8 || regionRect.h < 8) throw new Error("선택한 영역이 너무 작습니다.");
     return elementRectToImageRect(regionRect, el, asset);
   };
 
   const editWhole = () =>
-    api.runAI(el.id, "Gemini is editing this object", async (signal) => {
-      if (!asset) throw new Error("Image data is missing.");
+    api.runAI(el.id, "Gemini가 이 개체를 편집하는 중", async (signal) => {
+      if (!asset) throw new Error("그림 데이터가 없습니다.");
       const next = await editImageObject({ asset, instruction, settings: api.settings, signal });
       api.addAsset(next);
-      commitVersion(next.id, `Edit: ${instruction}`);
+      commitVersion(next.id, `편집: ${instruction}`);
       setInstruction("");
-      api.toast("Object updated. Other layers were not touched.", "ok");
+      api.toast("개체를 바꿨습니다. 다른 레이어는 그대로입니다.", "ok");
     });
 
   const editRegion = (remove = false) =>
-    api.runAI(el.id, remove ? "Gemini is removing the object" : "Gemini is editing the region", async (signal) => {
+    api.runAI(el.id, remove ? "Gemini가 개체를 지우는 중" : "Gemini가 영역을 편집하는 중", async (signal) => {
       const region = regionInImage();
       const next = await editImageRegion({ asset: asset!, region, instruction: regionInstruction, remove, settings: api.settings, signal });
       api.addAsset(next);
-      commitVersion(next.id, remove ? "Removed object in region" : `Region edit: ${regionInstruction}`);
+      commitVersion(next.id, remove ? "영역의 개체 지움" : `영역 편집: ${regionInstruction}`);
       api.setRegion({ elId: el.id, rect: null });
-      api.toast("Region updated. Pixels outside the selection are unchanged.", "ok");
+      api.toast("영역을 바꿨습니다. 선택 영역 밖의 픽셀은 그대로입니다.", "ok");
     });
 
   const lift = () =>
-    api.runAI(el.id, "Gemini is lifting the object to its own layer", async (signal) => {
+    api.runAI(el.id, "Gemini가 개체를 별도 레이어로 꺼내는 중", async (signal) => {
       const region = regionInImage();
       const rect = regionRect!;
       const obj = await isolateRegion({ asset: asset!, region, settings: api.settings, signal });
@@ -234,14 +234,14 @@ function ImageProps({ api, el }: { api: EditorApi; el: ImageEl }) {
       const w = Math.max(24, obj.width * scale);
       const h = Math.max(24, obj.height * scale);
       const newEl: ImageEl = {
-        id: uid("el"), kind: "image", role: "object", name: "Lifted object", assetId: obj.id, fit: "contain",
+        id: uid("el"), kind: "image", role: "object", name: "꺼낸 개체", assetId: obj.id, fit: "contain",
         x: Math.round(el.x + rect.x + (rect.w - w) / 2), y: Math.round(el.y + rect.y + (rect.h - h) / 2), w: Math.round(w), h: Math.round(h),
-        history: [{ assetId: obj.id, prompt: "Lifted from picture", at: Date.now() }], prompt: "Lifted from picture",
+        history: [{ assetId: obj.id, prompt: "그림에서 꺼냄", at: Date.now() }], prompt: "그림에서 꺼냄",
       };
       if (eraseAfterLift) {
         const cleaned = await editImageRegion({ asset: asset!, region, instruction: "", remove: true, settings: api.settings, signal });
         api.addAsset(cleaned);
-        commitVersion(cleaned.id, "Object lifted out");
+        commitVersion(cleaned.id, "개체를 꺼낸 뒤");
       }
       api.update((d) => {
         const hit = findEl(d.slides, el.id);
@@ -249,11 +249,11 @@ function ImageProps({ api, el }: { api: EditorApi; el: ImageEl }) {
       });
       api.setRegion(null);
       api.select(newEl.id);
-      api.toast("The object is now its own layer. Drag it, resize it, or edit it alone.", "ok");
+      api.toast("개체가 별도 레이어가 되었습니다. 따로 옮기고, 크기를 바꾸고, 편집할 수 있습니다.", "ok");
     });
 
   const regenerate = () =>
-    api.runAI(el.id, "Gemini is painting a new version", async (signal) => {
+    api.runAI(el.id, "Gemini가 새 버전을 그리는 중", async (signal) => {
       if (el.role === "object") {
         const next = await generateObject({ description: prompt, theme: api.deck.theme, settings: api.settings, signal });
         api.addAsset(next);
@@ -270,59 +270,59 @@ function ImageProps({ api, el }: { api: EditorApi; el: ImageEl }) {
     if (!f) return;
     const a = await toAsset(await fileToDataUrl(f));
     api.addAsset(a);
-    commitVersion(a.id, `Uploaded ${f.name}`);
+    commitVersion(a.id, `업로드: ${f.name}`);
   };
 
   return (
     <>
-      {el.locked && <div className="note">This layer is locked, so it cannot be dragged on the slide. You can still edit it here.</div>}
+      {el.locked && <div className="note">잠긴 레이어라서 슬라이드에서 끌어 옮길 수 없습니다. 여기서는 편집할 수 있습니다.</div>}
       <div className="ai-card gemini">
-        <div className="ai-card-head"><span className="role-dot gemini" />Edit this object with Gemini</div>
-        <p className="muted small">Only this layer is sent. Text and other layers stay as they are.</p>
-        <textarea rows={2} value={instruction} placeholder="e.g. make the server racks glow teal, remove the plant" onChange={(e) => setInstruction(e.target.value)} />
-        <button className="btn sm gemini-btn" disabled={!instruction.trim() || busy} onClick={editWhole}>Apply edit</button>
+        <div className="ai-card-head"><span className="role-dot gemini" />Gemini로 이 개체 편집</div>
+        <p className="muted small">이 레이어만 전송됩니다. 텍스트와 다른 레이어는 그대로입니다.</p>
+        <textarea rows={2} value={instruction} placeholder="예: 서버에 청록색 조명을 넣고 화분은 빼 줘" onChange={(e) => setInstruction(e.target.value)} />
+        <button className="btn sm gemini-btn" disabled={!instruction.trim() || busy} onClick={editWhole}>편집 적용</button>
       </div>
 
       <div className="ai-card gemini">
-        <div className="ai-card-head"><span className="role-dot gemini" />Edit one region</div>
+        <div className="ai-card-head"><span className="role-dot gemini" />영역 하나만 편집</div>
         {!regionOn ? (
           <>
-            <p className="muted small">Drag a box on the picture. Only pixels inside it change.</p>
-            <button className="btn sm" onClick={() => api.setRegion({ elId: el.id, rect: null })}>Select a region</button>
+            <p className="muted small">그림 위에 상자를 그리세요. 상자 안의 픽셀만 바뀝니다.</p>
+            <button className="btn sm" onClick={() => api.setRegion({ elId: el.id, rect: null })}>영역 선택</button>
           </>
         ) : (
           <>
-            <p className="muted small">{regionRect && regionRect.w > 8 ? "Region selected. Choose what to do." : "Drag on the picture to draw a box."}</p>
-            <textarea rows={2} value={regionInstruction} placeholder="e.g. replace the laptop with a tablet" onChange={(e) => setRegionInstruction(e.target.value)} />
+            <p className="muted small">{regionRect && regionRect.w > 8 ? "영역을 선택했습니다. 할 일을 고르세요." : "그림 위를 드래그해서 상자를 그리세요."}</p>
+            <textarea rows={2} value={regionInstruction} placeholder="예: 노트북을 태블릿으로 바꿔 줘" onChange={(e) => setRegionInstruction(e.target.value)} />
             <div className="btn-row">
-              <button className="btn sm gemini-btn" disabled={!regionRect || !regionInstruction.trim() || busy} onClick={() => editRegion(false)}>Edit region</button>
-              <button className="btn sm" disabled={!regionRect || busy} onClick={() => editRegion(true)}>Remove object</button>
+              <button className="btn sm gemini-btn" disabled={!regionRect || !regionInstruction.trim() || busy} onClick={() => editRegion(false)}>영역 편집</button>
+              <button className="btn sm" disabled={!regionRect || busy} onClick={() => editRegion(true)}>개체 지우기</button>
             </div>
             <div className="btn-row">
-              <button className="btn sm" disabled={!regionRect || busy} onClick={lift}>Lift to new layer</button>
-              <label className="check small"><input type="checkbox" checked={eraseAfterLift} onChange={(e) => setEraseAfterLift(e.target.checked)} /> erase it from this picture</label>
+              <button className="btn sm" disabled={!regionRect || busy} onClick={lift}>새 레이어로 꺼내기</button>
+              <label className="check small"><input type="checkbox" checked={eraseAfterLift} onChange={(e) => setEraseAfterLift(e.target.checked)} /> 원래 그림에서는 지우기</label>
             </div>
-            <button className="link small" onClick={() => api.setRegion(null)}>Cancel region mode</button>
+            <button className="link small" onClick={() => api.setRegion(null)}>영역 모드 끝내기</button>
           </>
         )}
       </div>
 
       <details className="insp-section">
-        <summary>Regenerate from prompt</summary>
+        <summary>프롬프트로 다시 그리기</summary>
         <textarea rows={3} value={prompt} onChange={(e) => setPrompt(e.target.value)} />
-        <button className="btn sm gemini-btn" disabled={!prompt.trim() || busy} onClick={regenerate}>Generate new version</button>
+        <button className="btn sm gemini-btn" disabled={!prompt.trim() || busy} onClick={regenerate}>새 버전 생성</button>
       </details>
 
       {el.history.length > 1 && (
         <details className="insp-section" open>
-          <summary>Versions ({el.history.length})</summary>
+          <summary>버전 ({el.history.length})</summary>
           <div className="versions">
             {el.history.map((h, i) => {
               const a = api.deck.assets[h.assetId];
               if (!a) return null;
               return (
                 <button key={i} className={`version ${h.assetId === el.assetId ? "on" : ""}`} title={h.prompt} onClick={() => api.updateEl(el.id, { assetId: h.assetId } as Partial<El>)}>
-                  <img src={a.dataUrl} alt={`Version ${i + 1}`} />
+                  <img src={a.dataUrl} alt={`버전 ${i + 1}`} />
                 </button>
               );
             })}
@@ -331,17 +331,17 @@ function ImageProps({ api, el }: { api: EditorApi; el: ImageEl }) {
       )}
 
       <details className="insp-section">
-        <summary>Picture options</summary>
+        <summary>그림 옵션</summary>
         <div className="btn-row">
-          <button className={`btn sm ${el.fit === "cover" ? "on" : ""}`} onClick={() => api.updateEl(el.id, { fit: "cover" } as Partial<El>)}>Fill box</button>
-          <button className={`btn sm ${el.fit === "contain" ? "on" : ""}`} onClick={() => api.updateEl(el.id, { fit: "contain" } as Partial<El>)}>Fit inside</button>
+          <button className={`btn sm ${el.fit === "cover" ? "on" : ""}`} onClick={() => api.updateEl(el.id, { fit: "cover" } as Partial<El>)}>상자 채우기</button>
+          <button className={`btn sm ${el.fit === "contain" ? "on" : ""}`} onClick={() => api.updateEl(el.id, { fit: "contain" } as Partial<El>)}>상자 안에 맞추기</button>
         </div>
         <label className="btn sm file-btn">
-          Replace with upload
+          업로드한 그림으로 바꾸기
           <input type="file" accept="image/*" onChange={(e) => upload(e.target.files?.[0])} />
         </label>
         {asset && (
-          <a className="btn sm" href={asset.dataUrl} download={`${el.name.replace(/\s+/g, "-")}.${asset.dataUrl.startsWith("data:image/png") ? "png" : "jpg"}`}>Download</a>
+          <a className="btn sm" href={asset.dataUrl} download={`${el.name.replace(/\s+/g, "-")}.${asset.dataUrl.startsWith("data:image/png") ? "png" : "jpg"}`}>내려받기</a>
         )}
       </details>
     </>
@@ -351,11 +351,11 @@ function ImageProps({ api, el }: { api: EditorApi; el: ImageEl }) {
 function ShapeProps({ api, el }: { api: EditorApi; el: ShapeEl }) {
   return (
     <div className="tool-row">
-      <input type="color" value={el.fill} onChange={(e) => api.updateEl(el.id, { fill: e.target.value.toUpperCase() } as Partial<El>)} aria-label="Fill color" />
-      <select className="tselect" value={el.shape} onChange={(e) => api.updateEl(el.id, { shape: e.target.value } as Partial<El>)} aria-label="Shape">
-        <option value="rect">Rectangle</option>
-        <option value="roundRect">Rounded</option>
-        <option value="ellipse">Ellipse</option>
+      <input type="color" value={el.fill} onChange={(e) => api.updateEl(el.id, { fill: e.target.value.toUpperCase() } as Partial<El>)} aria-label="채우기 색" />
+      <select className="tselect" value={el.shape} onChange={(e) => api.updateEl(el.id, { shape: e.target.value } as Partial<El>)} aria-label="도형 모양">
+        <option value="rect">사각형</option>
+        <option value="roundRect">둥근 사각형</option>
+        <option value="ellipse">타원</option>
       </select>
     </div>
   );

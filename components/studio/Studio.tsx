@@ -14,7 +14,7 @@ import type { Deck, Section } from "@/lib/types";
 
 type View = "home" | "review" | "running" | "edit";
 
-const ROLE_LABEL: Record<Step["role"], string> = { local: "Local", gpt: "GPT", gemini: "Gemini" };
+const ROLE_LABEL: Record<Step["role"], string> = { local: "로컬", gpt: "GPT", gemini: "Gemini" };
 const STATUS_ICON: Record<Step["status"], string> = { pending: "○", running: "", done: "✓", warn: "!", error: "×", skipped: "–" };
 
 export function Studio() {
@@ -50,7 +50,7 @@ export function Studio() {
   const ingest = (text: string, name: string) => {
     const clean = text.replace(/^﻿/, "");
     if (!plainText(clean).trim()) {
-      setError({ msg: "This file has no readable text." });
+      setError({ msg: "이 파일에는 읽을 수 있는 텍스트가 없습니다." });
       return;
     }
     setError(null);
@@ -63,11 +63,11 @@ export function Studio() {
   const readFile = async (f: File | undefined) => {
     if (!f) return;
     if (!/\.(md|markdown|mdx|txt)$/i.test(f.name)) {
-      setError({ msg: `"${f.name}" is not a markdown file.`, hint: "Upload a .md, .markdown or .txt file." });
+      setError({ msg: `"${f.name}"은(는) 마크다운 파일이 아닙니다.`, hint: ".md, .markdown, .txt 파일을 올려 주세요." });
       return;
     }
     if (f.size > 2_000_000) {
-      setError({ msg: "The file is larger than 2 MB.", hint: "Split it into smaller documents." });
+      setError({ msg: "파일이 2MB보다 큽니다.", hint: "더 작은 문서로 나눠 주세요." });
       return;
     }
     ingest(await f.text(), f.name);
@@ -109,7 +109,7 @@ export function Studio() {
   const openDeck = async (id: string) => {
     const d = await loadDeck(id);
     if (!d) {
-      setError({ msg: "That deck could not be loaded from this browser's storage." });
+      setError({ msg: "이 브라우저 저장소에서 발표 자료를 불러오지 못했습니다." });
       refresh();
       return;
     }
@@ -133,7 +133,7 @@ export function Studio() {
     if (!f) return;
     try {
       const d = JSON.parse(await f.text()) as Deck;
-      if (!d?.id || !Array.isArray(d.slides) || !d.theme) throw new Error("Not a Slide Harness backup file.");
+      if (!d?.id || !Array.isArray(d.slides) || !d.theme) throw new Error("Slide Harness 백업 파일이 아닙니다.");
       d.updatedAt = Date.now();
       await saveDeck(d);
       refresh();
@@ -157,7 +157,7 @@ export function Studio() {
         <div className="alert error" role="alert">
           <b>{error.msg}</b>
           {error.hint && <span> {error.hint}</span>}
-          <button className="link" onClick={() => setError(null)}>Dismiss</button>
+          <button className="link" onClick={() => setError(null)}>닫기</button>
         </div>
       )}
 
@@ -165,9 +165,9 @@ export function Studio() {
         <>
           <section className="studio-head">
             <div>
-              <p className="eyebrow">Studio</p>
-              <h1>Start from a markdown file</h1>
-              <p className="lead">Upload the developer document your coding assistant wrote. You will review the sections before anything is sent to a model.</p>
+              <p className="eyebrow">스튜디오</p>
+              <h1>마크다운 파일로 시작하기</h1>
+              <p className="lead">코딩 AI가 쓴 개발 문서를 올리세요. 모델에 무엇이든 보내기 전에 섹션을 먼저 확인하게 됩니다.</p>
             </div>
             <KeyStatus settings={settings} />
           </section>
@@ -181,14 +181,14 @@ export function Studio() {
             >
               <input type="file" accept=".md,.markdown,.mdx,.txt,text/markdown,text/plain" onChange={(e) => readFile(e.target.files?.[0])} />
               <span className="drop-icon">⇪</span>
-              <b>Drop a .md file here</b>
-              <span className="muted">or click to choose one</span>
+              <b>.md 파일을 여기에 끌어다 놓으세요</b>
+              <span className="muted">또는 클릭해서 파일 고르기</span>
             </label>
             <div className="paste">
-              <textarea value={paste} onChange={(e) => setPaste(e.target.value)} placeholder="…or paste markdown here" rows={7} />
+              <textarea value={paste} onChange={(e) => setPaste(e.target.value)} placeholder="…또는 마크다운을 여기에 붙여 넣기" rows={7} />
               <div className="btn-row">
-                <button className="btn" disabled={!paste.trim()} onClick={() => ingest(paste, "pasted.md")}>Use pasted text</button>
-                <button className="btn ghost" onClick={() => loadSample("en")}>Try English sample</button>
+                <button className="btn" disabled={!paste.trim()} onClick={() => ingest(paste, "pasted.md")}>붙여 넣은 텍스트 사용</button>
+                <button className="btn ghost" onClick={() => loadSample("en")}>영어 샘플</button>
                 <button className="btn ghost" onClick={() => loadSample("ko")}>한국어 샘플</button>
               </div>
             </div>
@@ -196,23 +196,23 @@ export function Studio() {
 
           <section className="deck-list">
             <div className="row-between">
-              <h2>Your decks</h2>
-              <label className="btn ghost sm file-btn">Import backup<input type="file" accept=".json" onChange={(e) => importBackup(e.target.files?.[0])} /></label>
+              <h2>내 발표 자료</h2>
+              <label className="btn ghost sm file-btn">백업 불러오기<input type="file" accept=".json" onChange={(e) => importBackup(e.target.files?.[0])} /></label>
             </div>
             {decks.length === 0 ? (
-              <p className="muted">No decks yet. They are saved in this browser only.</p>
+              <p className="muted">아직 발표 자료가 없습니다. 발표 자료는 이 브라우저에만 저장됩니다.</p>
             ) : (
               <ul className="cards-list">
                 {decks.map((d) => (
                   <li key={d.id} className="deck-card">
                     <button className="deck-open" onClick={() => openDeck(d.id)}>
                       <b>{d.title}</b>
-                      <span className="muted small">{d.slideCount} slides · {d.fileName} · {new Date(d.updatedAt).toLocaleString()}</span>
-                      {d.mode === "draft" && <span className="pill warn">draft</span>}
+                      <span className="muted small">슬라이드 {d.slideCount}장 · {d.fileName} · {new Date(d.updatedAt).toLocaleString("ko-KR")}</span>
+                      {d.mode === "draft" && <span className="pill warn">초안</span>}
                     </button>
                     <div className="deck-actions">
-                      <button className="btn ghost sm" onClick={() => exportBackup(d.id)}>Backup</button>
-                      <button className="btn ghost sm danger" onClick={async () => { if (confirm(`Delete "${d.title}" from this browser? This cannot be undone.`)) { await deleteDeck(d.id); refresh(); } }}>Delete</button>
+                      <button className="btn ghost sm" onClick={() => exportBackup(d.id)}>백업</button>
+                      <button className="btn ghost sm danger" onClick={async () => { if (confirm(`"${d.title}"을(를) 이 브라우저에서 삭제할까요? 되돌릴 수 없습니다.`)) { await deleteDeck(d.id); refresh(); } }}>삭제</button>
                     </div>
                   </li>
                 ))}
@@ -226,11 +226,11 @@ export function Studio() {
         <>
           <section className="studio-head">
             <div>
-              <p className="eyebrow">Step 1 of 2 · Review</p>
+              <p className="eyebrow">1단계 / 2단계 · 확인</p>
               <h1>{fileName}</h1>
-              <p className="lead">The file was split at its headings into {sections.length} sections. Each selected section becomes one slide, plus a cover and a closing slide.</p>
+              <p className="lead">파일을 제목 기준으로 {sections.length}개 섹션으로 나눴습니다. 선택한 섹션마다 슬라이드 한 장이 되고, 표지와 마무리 슬라이드가 더해집니다.</p>
             </div>
-            <button className="btn ghost" onClick={() => setView("home")}>← Choose another file</button>
+            <button className="btn ghost" onClick={() => setView("home")}>← 다른 파일 고르기</button>
           </section>
 
           <div className="review-grid">
@@ -244,11 +244,11 @@ export function Studio() {
                       className="sec-title"
                       value={s.heading}
                       onChange={(e) => setSections((all) => all.map((x) => (x.id === s.id ? { ...x, heading: e.target.value } : x)))}
-                      aria-label="Section title"
+                      aria-label="섹션 제목"
                     />
                   </label>
                   <details>
-                    <summary className="muted small">{s.path.length > 1 ? `${s.path.slice(0, -1).join(" › ")} · ` : ""}{plainText(s.body).length} characters</summary>
+                    <summary className="muted small">{s.path.length > 1 ? `${s.path.slice(0, -1).join(" › ")} · ` : ""}{plainText(s.body).length}자</summary>
                     <pre className="sec-body">{s.body.slice(0, 1500)}{s.body.length > 1500 ? "\n…" : ""}</pre>
                   </details>
                 </li>
@@ -256,39 +256,39 @@ export function Studio() {
             </ol>
 
             <aside className="options">
-              <h3>Options</h3>
+              <h3>옵션</h3>
               <label className="field">
-                <span>Audience</span>
+                <span>청중</span>
                 <select value={audience} onChange={(e) => setAudience(e.target.value as Audience)}>
-                  <option value="mixed">Mixed (developers and others)</option>
-                  <option value="developers">Developers new to the project</option>
-                  <option value="non-technical">Non-technical (managers, clients, professors)</option>
+                  <option value="mixed">섞여 있음 (개발자와 비개발자)</option>
+                  <option value="developers">프로젝트를 처음 보는 개발자</option>
+                  <option value="non-technical">비전공자 (관리자, 고객, 교수님)</option>
                 </select>
               </label>
               <label className="field">
-                <span>Slide language</span>
+                <span>슬라이드 언어</span>
                 <select value={language} onChange={(e) => setLanguage(e.target.value as OutputLanguage)}>
-                  <option value="auto">Same as the document ({lang === "ko" ? "Korean" : "English"})</option>
-                  <option value="en">English</option>
-                  <option value="ko">Korean</option>
+                  <option value="auto">문서와 같은 언어 ({lang === "ko" ? "한국어" : "영어"})</option>
+                  <option value="en">영어</option>
+                  <option value="ko">한국어</option>
                 </select>
               </label>
               <label className="field">
-                <span>Style wish for the designer (optional)</span>
-                <input value={styleHint} onChange={(e) => setStyleHint(e.target.value)} placeholder={`e.g. dark and calm, or "${PRESET_THEMES[2].name}"`} />
+                <span>디자이너에게 바라는 스타일 (선택)</span>
+                <input value={styleHint} onChange={(e) => setStyleHint(e.target.value)} placeholder={`예: 어둡고 차분하게, 또는 "${PRESET_THEMES[2].name}"`} />
               </label>
 
               <div className="roles-mini">
-                <div className={hasOpenAI ? "ok" : "missing"}><span className="role-dot gpt" />GPT editor: {hasOpenAI ? `${settings?.openaiModel}` : "no key, local rules instead"}</div>
-                <div className={hasGemini ? "ok" : "missing"}><span className="role-dot gemini" />Gemini designer: {hasGemini ? `${settings?.geminiTextModel}, ${settings?.generateImages ? settings?.geminiImageModel : "images off"}` : "no key, preset theme, no images"}</div>
+                <div className={hasOpenAI ? "ok" : "missing"}><span className="role-dot gpt" />GPT 편집자: {hasOpenAI ? `${settings?.openaiModel}` : "키 없음, 로컬 규칙으로 대신함"}</div>
+                <div className={hasGemini ? "ok" : "missing"}><span className="role-dot gemini" />Gemini 디자이너: {hasGemini ? `${settings?.geminiTextModel}, ${settings?.generateImages ? settings?.geminiImageModel : "그림 끔"}` : "키 없음, 기본 테마, 그림 없음"}</div>
               </div>
 
               <button className="btn primary block" disabled={!included.length || (!hasOpenAI && !hasGemini)} onClick={() => start("ai")}>
-                Generate {included.length + 2} slides with AI
+                AI로 슬라이드 {included.length + 2}장 생성
               </button>
-              {!hasOpenAI && !hasGemini && <p className="muted small">Add at least one key in <Link href="/settings">Settings</Link> to use AI.</p>}
-              <button className="btn block" disabled={!included.length} onClick={() => start("draft")}>Build a local draft (no AI, free)</button>
-              <p className="muted small">The draft picks complete sentences with local rules and uses a preset theme. You can add AI pictures and rewrites later in the editor.</p>
+              {!hasOpenAI && !hasGemini && <p className="muted small">AI 연동은 이미 되어 있습니다. 이 브라우저에 내 API 키가 아직 없을 뿐입니다. <Link href="/settings">설정</Link>에서 OpenAI 키나 Gemini 키를 하나 이상 넣으면 이 버튼이 켜집니다.</p>}
+              <button className="btn block" disabled={!included.length} onClick={() => start("draft")}>로컬 초안 만들기 (AI 없이, 무료)</button>
+              <p className="muted small">초안은 로컬 규칙으로 완결된 문장을 고르고 기본 테마를 씁니다. AI 그림과 다시 쓰기는 나중에 편집기에서 더할 수 있습니다.</p>
             </aside>
           </div>
         </>
@@ -296,9 +296,9 @@ export function Studio() {
 
       {view === "running" && (
         <section className="running">
-          <p className="eyebrow">Step 2 of 2 · Building</p>
-          <h1>Building your deck</h1>
-          <p className="lead">Each model does the job it is best at. Local checks run between the steps.</p>
+          <p className="eyebrow">2단계 / 2단계 · 만드는 중</p>
+          <h1>발표 자료를 만드는 중입니다</h1>
+          <p className="lead">모델마다 가장 잘하는 일을 맡습니다. 단계 사이에서는 로컬 검사가 돌아갑니다.</p>
           <ol className="steps">
             {steps.map((s) => (
               <li key={s.id} className={`step ${s.status}`}>
@@ -318,11 +318,11 @@ export function Studio() {
           </ol>
           {error ? (
             <div className="btn-row">
-              <button className="btn" onClick={() => setView("review")}>← Back to review</button>
-              <Link className="btn ghost" href="/settings">Open Settings</Link>
+              <button className="btn" onClick={() => setView("review")}>← 확인 단계로</button>
+              <Link className="btn ghost" href="/settings">설정 열기</Link>
             </div>
           ) : (
-            <button className="btn ghost" onClick={() => abortRef.current?.abort()}>Cancel</button>
+            <button className="btn ghost" onClick={() => abortRef.current?.abort()}>취소</button>
           )}
         </section>
       )}
@@ -334,9 +334,9 @@ function KeyStatus({ settings }: { settings: Settings | null }) {
   if (!settings) return null;
   return (
     <div className="key-status">
-      <div><span className="role-dot gpt" />OpenAI key {settings.openaiKey ? <b className="ok">set</b> : <b className="missing">missing</b>}</div>
-      <div><span className="role-dot gemini" />Gemini key {settings.geminiKey ? <b className="ok">set</b> : <b className="missing">missing</b>}</div>
-      <Link href="/settings" className="small">Manage keys →</Link>
+      <div><span className="role-dot gpt" />OpenAI 키 {settings.openaiKey ? <b className="ok">입력됨</b> : <b className="missing">없음</b>}</div>
+      <div><span className="role-dot gemini" />Gemini 키 {settings.geminiKey ? <b className="ok">입력됨</b> : <b className="missing">없음</b>}</div>
+      <Link href="/settings" className="small">키 관리 →</Link>
     </div>
   );
 }

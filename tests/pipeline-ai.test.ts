@@ -142,6 +142,6 @@ describe("AI pipeline", () => {
       settings: { ...DEFAULT_SETTINGS, openaiKey: "sk-test", geminiKey: "", generateImages: false },
     });
     expect(deck.slides.length).toBe(5);
-    expect(steps[steps.length - 1].join(" ")).toMatch(/Caching.*local rules/);
+    expect(steps[steps.length - 1].join(" ")).toMatch(/Caching.*로컬 규칙/);
   });
 });

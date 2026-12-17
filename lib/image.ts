@@ -8,7 +8,7 @@ export function loadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const img = new Image();
     img.onload = () => resolve(img);
-    img.onerror = () => reject(new Error("Could not decode image."));
+    img.onerror = () => reject(new Error("이미지를 읽을 수 없습니다."));
     img.src = src;
   });
 }
@@ -18,7 +18,7 @@ function canvas(w: number, h: number): [HTMLCanvasElement, CanvasRenderingContex
   c.width = Math.max(1, Math.round(w));
   c.height = Math.max(1, Math.round(h));
   const ctx = c.getContext("2d");
-  if (!ctx) throw new Error("Canvas is not available in this browser.");
+  if (!ctx) throw new Error("이 브라우저에서는 캔버스를 쓸 수 없습니다.");
   return [c, ctx];
 }
 
@@ -28,7 +28,7 @@ export function inlineToDataUrl(i: InlineImage): string {
 
 export function dataUrlToInline(dataUrl: string): InlineImage {
   const m = dataUrl.match(/^data:([^;]+);base64,(.*)$/);
-  if (!m) throw new Error("Unsupported image data.");
+  if (!m) throw new Error("지원하지 않는 이미지 형식입니다.");
   return { mimeType: m[1], data: m[2] };
 }
 

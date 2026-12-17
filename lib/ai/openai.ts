@@ -24,13 +24,13 @@ export function responseText(r: any): string {
     if (item?.type !== "message") continue;
     for (const c of item.content ?? []) {
       if (c?.type === "output_text" && typeof c.text === "string") parts.push(c.text);
-      if (c?.type === "refusal") throw new AIError("openai", 200, `The model refused: ${c.refusal ?? "no reason given"}`);
+      if (c?.type === "refusal") throw new AIError("openai", 200, `모델이 요청을 거절했습니다: ${c.refusal ?? "이유 없음"}`);
     }
   }
   if (!parts.length) {
     const reason = r?.incomplete_details?.reason;
-    throw new AIError("openai", 200, reason ? `Response incomplete (${reason}).` : "The response had no text output.",
-      reason === "max_output_tokens" ? "The section may be too long. Split it into smaller sections and try again." : undefined);
+    throw new AIError("openai", 200, reason ? `응답이 중간에 끊겼습니다(${reason}).` : "응답에 텍스트가 없습니다.",
+      reason === "max_output_tokens" ? "섹션이 너무 길 수 있습니다. 더 작은 섹션으로 나눈 뒤 다시 시도해 주세요." : undefined);
   }
   return parts.join("");
 }

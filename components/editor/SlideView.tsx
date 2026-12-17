@@ -50,7 +50,7 @@ function TextBox({ el }: { el: TextEl }) {
 function ElementBody({ el, assets }: { el: El; assets: Record<string, Asset> }) {
   if (el.kind === "image") {
     const a = assets[el.assetId];
-    return a ? <img src={a.dataUrl} alt={el.name} draggable={false} style={{ width: "100%", height: "100%", objectFit: el.fit, display: "block" }} /> : <div className="sv-missing">Missing image</div>;
+    return a ? <img src={a.dataUrl} alt={el.name} draggable={false} style={{ width: "100%", height: "100%", objectFit: el.fit, display: "block" }} /> : <div className="sv-missing">그림 없음</div>;
   }
   if (el.kind === "shape") {
     return (
@@ -193,7 +193,7 @@ export function SlideView({
               ) : (
                 <ElementBody el={el} assets={assets} />
               )}
-              {it?.flagged.has(el.id) && <span className="sv-flag" title="Readability issues. See the Inspect panel." />}
+              {it?.flagged.has(el.id) && <span className="sv-flag" title="가독성 문제가 있습니다. 속성 패널을 확인하세요." />}
               {it?.busy.has(el.id) && <div className="sv-busy"><span className="spinner" /></div>}
               {selected && !el.locked && !regionHere && it?.editingId !== el.id &&
                 HANDLES.map((h) => (

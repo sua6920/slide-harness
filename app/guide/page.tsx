@@ -1,107 +1,121 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-export const metadata: Metadata = { title: "Guide" };
+export const metadata: Metadata = { title: "사용 안내" };
 
 const TOC = [
-  ["start", "Getting started"],
-  ["pipeline", "What happens when you press Generate"],
-  ["editing", "Editing layers"],
-  ["export", "Export to PowerPoint and Google Slides"],
-  ["markdown", "Tips for the markdown file"],
-  ["shortcuts", "Keyboard shortcuts"],
-  ["trouble", "Troubleshooting"],
-  ["privacy", "Privacy and cost"],
+  ["start", "시작하기"],
+  ["keys", "API 키가 왜 필요한가요?"],
+  ["pipeline", "생성 버튼을 누르면 일어나는 일"],
+  ["editing", "레이어 편집"],
+  ["export", "파워포인트 · 구글 슬라이드로 내보내기"],
+  ["markdown", "마크다운 파일 팁"],
+  ["shortcuts", "단축키"],
+  ["trouble", "문제 해결"],
+  ["privacy", "개인정보와 비용"],
 ];
 
 export default function Guide() {
   return (
     <main className="container guide page">
       <aside className="toc">
-        <p className="eyebrow">Guide</p>
-        <nav aria-label="Guide sections">
+        <p className="eyebrow">사용 안내</p>
+        <nav aria-label="안내 목차">
           {TOC.map(([id, label]) => (
             <a key={id} href={`#${id}`}>{label}</a>
           ))}
         </nav>
       </aside>
       <article className="prose">
-        <h1>How to use Slide Harness</h1>
-        <p className="lead">From a developer document to an editable, designed deck in about two minutes.</p>
+        <h1>Slide Harness 사용법</h1>
+        <p className="lead">개발 문서에서 디자인되고 편집 가능한 발표 자료까지, 약 2분이면 됩니다.</p>
 
-        <h2 id="start">Getting started</h2>
+        <h2 id="start">시작하기</h2>
         <ol>
-          <li>Open <Link href="/settings">Settings</Link>, paste an OpenAI key and a Gemini key, press <b>Test and load models</b> for each, and save. Keys stay in your browser.</li>
-          <li>Open the <Link href="/studio">Studio</Link> and drop in the .md file your coding assistant wrote (for example a README, an implementation summary or a design note).</li>
-          <li>Review the sections. Untick anything that should not become a slide, and rename a section if its heading is unclear.</li>
-          <li>Pick the audience and language, optionally describe a style, and press <b>Generate</b>.</li>
-          <li>Edit the result, then press <b>Export PPTX</b>.</li>
+          <li><Link href="/settings">설정</Link>에서 OpenAI 키와 Gemini 키를 붙여 넣고, 각각 <b>연결 확인 및 모델 불러오기</b>를 누른 뒤 저장하세요. 키는 내 브라우저에만 저장됩니다.</li>
+          <li><Link href="/studio">스튜디오</Link>를 열고 코딩 AI가 쓴 .md 파일(README, 구현 요약, 설계 메모 등)을 끌어다 놓으세요.</li>
+          <li>섹션을 확인하세요. 슬라이드로 만들지 않을 섹션은 체크를 풀고, 제목이 모호하면 고치세요.</li>
+          <li>청중과 언어를 고르고, 원하면 스타일을 적은 뒤 <b>AI로 생성</b>을 누르세요.</li>
+          <li>결과를 편집하고 <b>PPTX 내보내기</b>를 누르세요.</li>
         </ol>
-        <p>No keys? Press <b>Build a local draft</b>. It picks complete sentences with local rules, applies a preset theme and opens the same editor.</p>
+        <p>키가 없다면 <b>로컬 초안 만들기</b>를 누르세요. 로컬 규칙으로 완결된 문장을 고르고 기본 테마를 적용해 같은 편집기를 엽니다.</p>
 
-        <h2 id="pipeline">What happens when you press Generate</h2>
-        <table className="table">
-          <thead><tr><th>Step</th><th>Who</th><th>What it does</th></tr></thead>
-          <tbody>
-            <tr><td>Split</td><td>Local</td><td>Splits the file at its headings, keeps code blocks intact, merges tiny sections and splits very long ones.</td></tr>
-            <tr><td>Edit</td><td>GPT</td><td>One request per section. Returns a title, a one-sentence takeaway, two to four supporting sentences, a glossary, the source lines it used, speaker notes and a picture idea, as strict JSON.</td></tr>
-            <tr><td>Readability gate</td><td>Local + GPT</td><td>Checks every sentence for fragments, symbol shorthand, note-style endings, unexplained acronyms and code names. Failing sentences go back to GPT once.</td></tr>
-            <tr><td>Cover and closing</td><td>GPT</td><td>Writes the deck title, a subtitle and three takeaways from all section headlines.</td></tr>
-            <tr><td>Design</td><td>Gemini</td><td>Picks a palette, a font pairing and an art direction for the whole deck, a layout for each slide, and a picture prompt for each slide.</td></tr>
-            <tr><td>Illustrate</td><td>Gemini</td><td>Paints one picture per slide in the shared style, with no text in it, two at a time.</td></tr>
-            <tr><td>Layout</td><td>Local</td><td>Places the text into the chosen layout and shrinks each text box until it fits.</td></tr>
-          </tbody>
-        </table>
-        <p>If one step fails for one slide, that slide falls back to a safe result and the step shows a warning. You never lose the whole deck to one bad request.</p>
-
-        <h2 id="editing">Editing layers</h2>
+        <h2 id="keys">API 키가 왜 필요한가요?</h2>
+        <p>
+          Slide Harness는 OpenAI와 Gemini API에 이미 연결되어 있습니다. 다만 이 사이트에는 운영자의 키가 들어 있지 않습니다. 공개된 사이트에 운영자 키를 넣어 두면
+          누구나 그 키로 요금을 쓸 수 있기 때문입니다. 그래서 사용하는 사람이 자기 키를 넣고, 브라우저가 그 키로 OpenAI와 Google에 직접 요청을 보냅니다.
+        </p>
         <ul>
-          <li><b>Text:</b> double-click to type on the slide, or use the Inspect tab. <b>Fix readability</b> asks GPT to repair flagged lines; <b>Rewrite</b> follows your own instruction, such as “simpler words”.</li>
-          <li><b>Picture, whole object:</b> select it (background pictures are locked, so select them in the Layers tab), describe the change and press <b>Apply edit</b>. Only that picture is sent.</li>
-          <li><b>Picture, one region:</b> press <b>Select a region</b>, drag a box, then choose <b>Edit region</b>, <b>Remove object</b> or <b>Lift to new layer</b>. Outside the box nothing changes.</li>
-          <li><b>New object:</b> <b>AI object</b> in the toolbar paints a single object on a transparent background in the deck’s style.</li>
-          <li><b>Versions:</b> every picture keeps its last ten versions. Click one to switch back.</li>
-          <li><b>Layout:</b> the Slide tab can rebuild a slide in another layout, keeping its picture.</li>
-          <li><b>Theme:</b> the Theme tab recolours and re-fonts every slide at once.</li>
+          <li>OpenAI 키: platform.openai.com의 API keys 메뉴에서 만듭니다.</li>
+          <li>Gemini 키: Google AI Studio의 Get API key에서 만듭니다. 이미지 생성은 결제가 켜진 키가 필요합니다.</li>
+          <li>키가 하나만 있어도 됩니다. OpenAI만 있으면 문장 편집만 AI가 하고, Gemini만 있으면 디자인과 그림만 AI가 합니다.</li>
         </ul>
 
-        <h2 id="export">Export to PowerPoint and Google Slides</h2>
-        <p><b>Export PPTX</b> downloads a 16:9 PowerPoint file. Text stays editable, every layer is a separate object, and speaker notes are included.</p>
-        <p>To continue in Google Slides: open Google Drive, choose <b>New → File upload</b>, upload the PPTX, then open it with <b>Google Slides</b>. Or, inside an existing presentation, use <b>File → Import slides</b>. All fonts are Google Fonts, so they render the same.</p>
+        <h2 id="pipeline">생성 버튼을 누르면 일어나는 일</h2>
+        <table className="table">
+          <thead><tr><th>단계</th><th>담당</th><th>하는 일</th></tr></thead>
+          <tbody>
+            <tr><td>나누기</td><td>로컬</td><td>제목 단위로 파일을 나눕니다. 코드 블록은 쪼개지 않고, 거의 빈 섹션은 합치고, 너무 긴 섹션은 나눕니다.</td></tr>
+            <tr><td>편집</td><td>GPT</td><td>섹션마다 한 번 요청합니다. 제목, 한 문장 핵심 메시지, 뒷받침 문장 2~4개, 용어 설명, 근거가 된 원문 줄, 발표자 노트, 그림 아이디어를 정해진 JSON 형식으로 받습니다.</td></tr>
+            <tr><td>가독성 검사</td><td>로컬 + GPT</td><td>미완성 문장, 기호 축약, 개조식 어미, 설명 없는 약어, 코드 이름을 검사합니다. 걸린 문장은 GPT에게 한 번 더 고치게 합니다.</td></tr>
+            <tr><td>표지 · 마무리</td><td>GPT</td><td>모든 섹션의 핵심 메시지로 발표 제목, 부제, 핵심 정리 3가지를 씁니다.</td></tr>
+            <tr><td>디자인</td><td>Gemini</td><td>발표 전체의 색 조합, 글꼴 짝, 그림 스타일과 슬라이드별 레이아웃, 그림 프롬프트를 정합니다.</td></tr>
+            <tr><td>그림</td><td>Gemini</td><td>같은 스타일로 슬라이드마다 글자 없는 그림을 두 장씩 동시에 그립니다.</td></tr>
+            <tr><td>배치</td><td>로컬</td><td>고른 레이아웃에 텍스트를 넣고, 상자에 맞을 때까지 글자 크기를 줄입니다.</td></tr>
+          </tbody>
+        </table>
+        <p>한 슬라이드에서 단계 하나가 실패해도 그 슬라이드만 안전한 결과로 대체되고 경고가 표시됩니다. 요청 하나 때문에 발표 자료 전체를 잃지 않습니다.</p>
 
-        <h2 id="markdown">Tips for the markdown file</h2>
+        <h2 id="editing">레이어 편집</h2>
         <ul>
-          <li>Headings drive the slides. One <code>##</code> section becomes one slide.</li>
-          <li>Ask your coding assistant for a short “what, why, how, results” document; you get better slides than from a changelog.</li>
-          <li>Keep real numbers in the document. The editor is told never to invent facts, so it can only use what is there.</li>
+          <li><b>텍스트:</b> 슬라이드에서 두 번 클릭해 바로 입력하거나 속성 탭을 쓰세요. <b>가독성 고치기</b>는 표시된 줄을 GPT가 고치고, <b>다시 쓰기</b>는 “더 쉬운 말로” 같은 내 지시를 따릅니다.</li>
+          <li><b>그림 전체:</b> 그림을 선택하고(배경 그림은 잠겨 있으니 레이어 탭에서 선택) 바꿀 내용을 적고 <b>편집 적용</b>을 누르세요. 그 그림만 전송됩니다.</li>
+          <li><b>그림의 영역 하나:</b> <b>영역 선택</b>을 누르고 상자를 그린 뒤 <b>영역 편집</b>, <b>개체 지우기</b>, <b>새 레이어로 꺼내기</b> 중 하나를 고르세요. 상자 밖은 바뀌지 않습니다.</li>
+          <li><b>새 개체:</b> 도구 모음의 <b>AI 개체</b>는 발표 자료 스타일로 개체 하나를 투명 배경에 그려 줍니다.</li>
+          <li><b>버전:</b> 그림마다 최근 10개 버전이 남습니다. 클릭하면 그 버전으로 돌아갑니다.</li>
+          <li><b>레이아웃:</b> 슬라이드 탭에서 그림은 유지한 채 다른 레이아웃으로 다시 만들 수 있습니다.</li>
+          <li><b>테마:</b> 테마 탭에서 모든 슬라이드의 색과 글꼴을 한 번에 바꿉니다.</li>
         </ul>
 
-        <h2 id="shortcuts">Keyboard shortcuts</h2>
+        <h2 id="export">파워포인트 · 구글 슬라이드로 내보내기</h2>
+        <p><b>PPTX 내보내기</b>를 누르면 16:9 파워포인트 파일이 내려받아집니다. 텍스트는 편집 가능하고, 레이어마다 별도 개체이며, 발표자 노트도 들어 있습니다.</p>
+        <p>구글 슬라이드에서 이어서 작업하려면 구글 드라이브에서 <b>새로 만들기 → 파일 업로드</b>로 PPTX를 올린 뒤 <b>Google 프레젠테이션</b>으로 여세요. 기존 프레젠테이션에서는 <b>파일 → 슬라이드 가져오기</b>를 써도 됩니다. 모든 글꼴이 구글 폰트라서 똑같이 보입니다.</p>
+
+        <h2 id="markdown">마크다운 파일 팁</h2>
+        <ul>
+          <li>제목이 슬라이드를 정합니다. <code>##</code> 섹션 하나가 슬라이드 한 장이 됩니다.</li>
+          <li>코딩 AI에게 “무엇을, 왜, 어떻게, 결과” 순서의 짧은 문서를 부탁하면 변경 기록보다 훨씬 좋은 슬라이드가 나옵니다.</li>
+          <li>실제 숫자를 문서에 남겨 두세요. 편집자는 사실을 지어내지 말라는 지시를 받기 때문에 문서에 있는 것만 씁니다.</li>
+        </ul>
+
+        <h2 id="shortcuts">단축키</h2>
         <table className="table">
           <tbody>
-            <tr><td>Ctrl/⌘ + Z, Ctrl/⌘ + Shift + Z or Ctrl + Y</td><td>Undo, redo</td></tr>
-            <tr><td>Delete or Backspace</td><td>Delete the selected layer</td></tr>
-            <tr><td>Ctrl/⌘ + D</td><td>Duplicate the selected layer</td></tr>
-            <tr><td>Arrow keys (Shift for 10 px)</td><td>Nudge the selected layer</td></tr>
-            <tr><td>Esc</td><td>Leave region mode, or deselect</td></tr>
-            <tr><td>Arrows, Space, Page Up/Down</td><td>Move between slides while presenting</td></tr>
+            <tr><td>Ctrl/⌘ + Z, Ctrl/⌘ + Shift + Z 또는 Ctrl + Y</td><td>실행 취소, 다시 실행</td></tr>
+            <tr><td>Delete 또는 Backspace</td><td>선택한 레이어 삭제</td></tr>
+            <tr><td>Ctrl/⌘ + D</td><td>선택한 레이어 복제</td></tr>
+            <tr><td>방향키 (Shift를 누르면 10px)</td><td>선택한 레이어 조금씩 이동</td></tr>
+            <tr><td>Esc</td><td>영역 선택 모드 끝내기 또는 선택 해제</td></tr>
+            <tr><td>방향키, 스페이스, Page Up/Down</td><td>발표 중 슬라이드 이동</td></tr>
           </tbody>
         </table>
 
-        <h2 id="trouble">Troubleshooting</h2>
+        <h2 id="trouble">문제 해결</h2>
         <dl className="faq">
-          <dt>“This model is not available to your key.”</dt>
-          <dd>Model names change. Go to Settings, press <b>Test and load models</b>, and pick a model from the list.</dd>
-          <dt>“Rate limit or quota reached.”</dt>
-          <dd>Wait a minute and press Generate again, or check billing for that key. Image models usually need billing enabled on the Google side.</dd>
-          <dt>A picture was blocked or came back without an image.</dt>
-          <dd>Rephrase the instruction with concrete, neutral words, or use <b>Generate slide picture</b> again.</dd>
-          <dt>My decks are gone.</dt>
-          <dd>Decks live in this browser’s storage. Clearing site data removes them. Use <b>Backup</b> in the Studio to keep a file copy.</dd>
+          <dt>“AI를 쓰려면 설정에서 키를 하나 이상 입력하세요”라고 나옵니다.</dt>
+          <dd>이 브라우저에 아직 키가 저장되지 않았다는 뜻입니다. 설정에서 키를 넣고 저장하세요. 키 없이 쓰려면 로컬 초안을 만드세요.</dd>
+          <dt>“이 모델은 내 키로 쓸 수 없습니다.”</dt>
+          <dd>모델 이름은 자주 바뀝니다. 설정에서 <b>연결 확인 및 모델 불러오기</b>를 누르고 목록에서 고르세요.</dd>
+          <dt>“사용량 한도에 도달했습니다.”</dt>
+          <dd>1분 뒤 다시 생성하거나 키의 결제 설정을 확인하세요. 이미지 모델은 보통 구글 쪽 결제가 켜져 있어야 합니다.</dd>
+          <dt>그림이 차단되었거나 이미지 없이 돌아왔습니다.</dt>
+          <dd>구체적이고 중립적인 표현으로 지시를 바꾸거나 <b>슬라이드 그림 생성</b>을 다시 누르세요.</dd>
+          <dt>발표 자료가 사라졌습니다.</dt>
+          <dd>발표 자료는 이 브라우저 저장소에 있습니다. 사이트 데이터를 지우면 함께 지워집니다. 스튜디오의 <b>백업</b>으로 파일 사본을 남겨 두세요.</dd>
         </dl>
 
-        <h2 id="privacy">Privacy and cost</h2>
-        <p>The site is static. There is no backend, database or analytics. Your file, keys and decks stay in your browser; section text goes to OpenAI and picture requests go to Google only when you run a step. A ten-section deck makes about 13 OpenAI requests, 1 Gemini text request and up to 12 Gemini image requests; check each provider’s current price list.</p>
+        <h2 id="privacy">개인정보와 비용</h2>
+        <p>이 사이트는 정적 사이트입니다. 서버, 데이터베이스, 분석 도구가 없습니다. 파일, 키, 발표 자료는 내 브라우저에 남고, 단계를 실행할 때만 섹션 텍스트가 OpenAI로, 그림 요청이 Google로 갑니다. 섹션 10개짜리 발표 자료는 OpenAI 요청 약 13번, Gemini 텍스트 요청 1번, Gemini 이미지 요청 최대 12번을 씁니다. 가격은 각 서비스의 최신 요금표를 확인하세요.</p>
       </article>
     </main>
   );

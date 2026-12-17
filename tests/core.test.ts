@@ -6,7 +6,7 @@ import { mapLimit, parseJSONLoose } from "@/lib/ai/http";
 import { applyTheme, findEl } from "@/lib/deckOps";
 import { fitFontSize } from "@/lib/fit";
 import { draftContent, splitSentences } from "@/lib/heuristic";
-import { buildSlide, nearestRatio, LAYOUTS } from "@/lib/layouts";
+import { buildSlide, nearestRatio, LAYOUTS, isPlaceholder } from "@/lib/layouts";
 import { lintSentence } from "@/lib/lint";
 import { splitMarkdown, plainText, documentTitle } from "@/lib/markdown";
 import { normalizeContent, repairLayout, resolveLanguage, runPipeline } from "@/lib/pipeline";
@@ -122,7 +122,7 @@ describe("layout engine", () => {
 
   it("adds a placeholder when an illustration slot has no picture", () => {
     const s = buildSlide({ layout: "split-right", content, theme: PRESET_THEMES[0], deckTitle: "Deck" });
-    expect(s.elements.some((e) => e.name === "Image placeholder")).toBe(true);
+    expect(s.elements.some((e) => isPlaceholder(e))).toBe(true);
   });
 
   it("shrinks long text to fit", () => {
@@ -165,7 +165,7 @@ describe("themes", () => {
     const s = buildSlide({ layout: "cards", content, theme: PRESET_THEMES[0], deckTitle: "Deck" });
     const [out] = applyTheme([s], PRESET_THEMES[0], PRESET_THEMES[2]);
     expect(out.background).toBe(PRESET_THEMES[2].background);
-    const title = out.elements.find((e) => e.name === "Title")!;
+    const title = out.elements.find((e) => e.kind === "text" && e.role === "title")!;
     expect(title.kind === "text" && title.color).toBe(PRESET_THEMES[2].primary);
     expect(findEl([out], title.id)?.index).toBeGreaterThanOrEqual(0);
   });
@@ -175,8 +175,8 @@ describe("AI response handling", () => {
   it("reads Responses API output text and refusals", () => {
     const r = { output: [{ type: "reasoning" }, { type: "message", content: [{ type: "output_text", text: '{"a":1}' }] }] };
     expect(responseText(r)).toBe('{"a":1}');
-    expect(() => responseText({ output: [{ type: "message", content: [{ type: "refusal", refusal: "no" }] }] })).toThrow(/refused/);
-    expect(() => responseText({ output: [], incomplete_details: { reason: "max_output_tokens" } })).toThrow(/incomplete/);
+    expect(() => responseText({ output: [{ type: "message", content: [{ type: "refusal", refusal: "no" }] }] })).toThrow(/거절/);
+    expect(() => responseText({ output: [], incomplete_details: { reason: "max_output_tokens" } })).toThrow(/끊겼/);
   });
 
   it("parses JSON wrapped in fences or prose", () => {
@@ -237,7 +237,7 @@ describe("pipeline", () => {
           sections: splitMarkdown(sampleEn), markdown: sampleEn, fileName: "a.md", mode: "ai",
           settings: { ...DEFAULT_SETTINGS, openaiKey: "sk-bad" }, onUpdate: () => undefined,
         }),
-      ).rejects.toMatchObject({ status: 401, hint: expect.stringContaining("Settings") });
+      ).rejects.toMatchObject({ status: 401, hint: expect.stringContaining("설정") });
     } finally {
       globalThis.fetch = realFetch;
     }

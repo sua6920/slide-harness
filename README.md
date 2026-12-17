@@ -1,20 +1,21 @@
 # Slide Harness
 
-**Turn the markdown file your coding assistant wrote into a designed, editable slide deck.**
-GPT edits the words, Gemini designs and paints, and you edit every layer before exporting to PowerPoint or Google Slides.
+**An AI presentation (PPT) design tool: turn the markdown file your coding assistant wrote into a professionally designed, editable slide deck.**
+Slide design is the main job. Gemini designs the theme, the layout of every slide and a matching set of pictures; GPT prepares short, complete sentences that fit the design; you refine every layer before exporting to PowerPoint or Google Slides.
 
-- **Live site:** {{VERCEL_URL}}
-- **PRD and AI development report:** [`docs/`](docs/)
+- **Live site:** https://slide-harness.vercel.app
+- **PRD and AI development report (Word):** [`docs/PRD.docx`](docs/PRD.docx), [`docs/AI_Development_Report.docx`](docs/AI_Development_Report.docx)
+- **Interface language:** Korean
 
 ## Why
 
-Coding assistants such as Claude are excellent at building software and documenting it. Their slides, however, tend to have default styling, lines held together by `/` and `→`, sentences cut down to one technical term, and unexplained abbreviations. Slide Harness splits the work by role:
+Coding assistants such as Claude are excellent at building software and documenting it. Their slides, however, are poorly designed: default styling, no visual hierarchy, no pictures, lines held together by `/` and `→`, sentences cut down to one technical term, and unexplained abbreviations. Slide Harness splits the work by role:
 
 | Role | Who | Job |
 |---|---|---|
 | Author | Your coding assistant | Writes the developer document (`.md`) you upload |
 | Editor | GPT (OpenAI Responses API) | Per section: picks the takeaway, writes 2–4 complete sentences, explains terms, keeps source lines |
-| Designer and illustrator | Gemini (text and image models) | Palette, fonts, art direction, one layout per slide, text-free pictures, object and region edits |
+| **Designer and illustrator (main job)** | Gemini (text and image models) | Palette, fonts, art direction, one layout per slide, text-free pictures, object and region edits |
 | Director | You | Edit any text box, shape or picture as its own layer, then export |
 
 ## Main features
@@ -49,7 +50,7 @@ npm run typecheck  # TypeScript
 npm run build      # production build
 ```
 
-Open **Settings** in the app to add your own OpenAI and Gemini API keys, then press **Test and load models** to choose from the models your keys can use. No `.env` file is needed.
+The OpenAI and Gemini integration is built in, but the public site ships without anyone's keys (a key in a public web page could be used by anyone). Open **설정 (Settings)** in the app, add your own OpenAI and/or Gemini API key, and press **연결 확인 및 모델 불러오기 (Test and load models)**. No `.env` file is needed. Without keys, **로컬 초안 만들기** builds a free draft deck.
 
 ## Deploy
 
@@ -71,7 +72,7 @@ lib/image.ts         Crop, feathered composite, chroma-key cut-out
 lib/pptx.ts          PPTX export (pptxgenjs)
 tests/               Vitest tests
 public/samples/      English and Korean sample documents
-docs/                PRD and AI development report (HTML sources and PDFs)
+docs/                PRD and AI development report (.docx) and their generator (npm run docs)
 ```
 
 ## Tech

@@ -21,7 +21,7 @@ export function LayersPanel({ api }: { api: EditorApi }) {
     });
   return (
     <div className="layers">
-      <p className="muted small">Top of the list is in front. Every layer is a separate object in the exported PPTX.</p>
+      <p className="muted small">목록 위쪽에 있을수록 앞에 보입니다. 모든 레이어는 내보낸 PPTX에서도 각각 별도 개체입니다.</p>
       <ul>
         {els
           .map((e, i) => ({ e, i }))
@@ -42,16 +42,16 @@ export function LayersPanel({ api }: { api: EditorApi }) {
                   onKeyDown={(ev) => ev.key === "Enter" && (ev.currentTarget as HTMLInputElement).blur()}
                 />
               ) : (
-                <span className="layer-name" onDoubleClick={() => setRenaming(e.id)} title="Double-click to rename">
+                <span className="layer-name" onDoubleClick={() => setRenaming(e.id)} title="두 번 클릭해서 이름 바꾸기">
                   {e.name}
                   {e.kind === "text" && <em className="muted"> {e.text.slice(0, 28)}</em>}
                 </span>
               )}
               <span className="layer-actions" onClick={(ev) => ev.stopPropagation()}>
-                <button title={e.hidden ? "Show" : "Hide"} aria-label={e.hidden ? "Show layer" : "Hide layer"} onClick={() => api.updateEl(e.id, { hidden: !e.hidden })}>{e.hidden ? "◌" : "◉"}</button>
-                <button title={e.locked ? "Unlock" : "Lock"} aria-label={e.locked ? "Unlock layer" : "Lock layer"} onClick={() => api.updateEl(e.id, { locked: !e.locked })}>{e.locked ? "🔒" : "🔓"}</button>
-                <button title="Bring forward" aria-label="Bring forward" disabled={i === els.length - 1} onClick={() => move(i, 1)}>▲</button>
-                <button title="Send backward" aria-label="Send backward" disabled={i === 0} onClick={() => move(i, -1)}>▼</button>
+                <button title={e.hidden ? "보이기" : "숨기기"} aria-label={e.hidden ? "레이어 보이기" : "레이어 숨기기"} onClick={() => api.updateEl(e.id, { hidden: !e.hidden })}>{e.hidden ? "◌" : "◉"}</button>
+                <button title={e.locked ? "잠금 해제" : "잠금"} aria-label={e.locked ? "레이어 잠금 해제" : "레이어 잠금"} onClick={() => api.updateEl(e.id, { locked: !e.locked })}>{e.locked ? "🔒" : "🔓"}</button>
+                <button title="앞으로" aria-label="앞으로 가져오기" disabled={i === els.length - 1} onClick={() => move(i, 1)}>▲</button>
+                <button title="뒤로" aria-label="뒤로 보내기" disabled={i === 0} onClick={() => move(i, -1)}>▼</button>
               </span>
             </li>
           ))}
@@ -67,7 +67,7 @@ export function SlidePanel({ api }: { api: EditorApi }) {
   const flagged = textEls.flatMap((e) => e.text.split("\n").filter((l) => l.trim()).map((l) => ({ e, l, r: lintSentence(l, terms) }))).filter((x) => x.r.issues.length);
   const setLayout = async (layout: LayoutKind) => {
     if (!s.content) return;
-    if (!confirm("Rebuild this slide in the new layout? Manual text and position changes on this slide will be replaced (Undo brings them back).")) return;
+    if (!confirm("이 슬라이드를 새 레이아웃으로 다시 만들까요? 이 슬라이드에서 직접 고친 텍스트와 위치는 바뀝니다(실행 취소로 되돌릴 수 있습니다).")) return;
     await ensureFonts([api.deck.theme.headingFont, api.deck.theme.bodyFont]);
     api.update((d) => {
       d.slides[api.slideIndex] = relayout(d.slides[api.slideIndex], layout, d.theme, d.title, browserMeasure());
@@ -78,7 +78,7 @@ export function SlidePanel({ api }: { api: EditorApi }) {
     <div className="slide-panel">
       {s.content && (
         <label className="field">
-          <span>Layout</span>
+          <span>레이아웃</span>
           <select value={s.layout} onChange={(e) => setLayout(e.target.value as LayoutKind)}>
             {LAYOUTS.map((l) => (
               <option key={l.kind} value={l.kind}>{l.label}</option>
@@ -87,11 +87,11 @@ export function SlidePanel({ api }: { api: EditorApi }) {
         </label>
       )}
       <label className="field">
-        <span>Speaker notes (exported to PPTX)</span>
+        <span>발표자 노트 (PPTX에 포함)</span>
         <textarea rows={6} value={s.notes} onChange={(e) => api.update((d) => { d.slides[api.slideIndex].notes = e.target.value; })} />
       </label>
       <div className="field">
-        <span>Readability</span>
+        <span>가독성</span>
         {flagged.length ? (
           <ul className="issues">
             {flagged.map((x, i) => (
@@ -104,12 +104,12 @@ export function SlidePanel({ api }: { api: EditorApi }) {
             ))}
           </ul>
         ) : (
-          <p className="muted small">Every sentence on this slide passes the readability check.</p>
+          <p className="muted small">이 슬라이드의 모든 문장이 가독성 검사를 통과했습니다.</p>
         )}
       </div>
       {!!s.content?.glossary.length && (
         <div className="field">
-          <span>Glossary from GPT</span>
+          <span>GPT가 만든 용어 설명</span>
           <dl className="glossary">
             {s.content.glossary.map((g, i) => (
               <div key={i}><dt>{g.term}</dt><dd>{g.plain}</dd></div>
@@ -119,7 +119,7 @@ export function SlidePanel({ api }: { api: EditorApi }) {
       )}
       {!!s.content?.sources.length && (
         <details className="field">
-          <summary>Source lines from your markdown ({s.content.sources.length})</summary>
+          <summary>마크다운 원문 줄 ({s.content.sources.length})</summary>
           <ul className="sources">
             {s.content.sources.map((x, i) => (
               <li key={i}>{x}</li>
@@ -128,15 +128,15 @@ export function SlidePanel({ api }: { api: EditorApi }) {
         </details>
       )}
       <div className="btn-row">
-        <button className="btn sm" onClick={() => api.update((d) => { d.slides.splice(api.slideIndex + 1, 0, duplicateSlide(d.slides[api.slideIndex])); })}>Duplicate slide</button>
+        <button className="btn sm" onClick={() => api.update((d) => { d.slides.splice(api.slideIndex + 1, 0, duplicateSlide(d.slides[api.slideIndex])); })}>슬라이드 복제</button>
         <button
           className="btn sm danger"
           disabled={api.deck.slides.length <= 1}
           onClick={() => {
-            if (confirm("Delete this slide? You can undo with Ctrl+Z.")) api.update((d) => { d.slides.splice(api.slideIndex, 1); });
+            if (confirm("이 슬라이드를 삭제할까요? Ctrl+Z로 되돌릴 수 있습니다.")) api.update((d) => { d.slides.splice(api.slideIndex, 1); });
           }}
         >
-          Delete slide
+          슬라이드 삭제
         </button>
       </div>
     </div>
@@ -144,12 +144,12 @@ export function SlidePanel({ api }: { api: EditorApi }) {
 }
 
 const COLOR_FIELDS: { key: keyof Theme; label: string }[] = [
-  { key: "background", label: "Background" },
-  { key: "surface", label: "Surface" },
-  { key: "primary", label: "Titles" },
-  { key: "accent", label: "Accent" },
-  { key: "text", label: "Body text" },
-  { key: "muted", label: "Muted" },
+  { key: "background", label: "배경" },
+  { key: "surface", label: "패널" },
+  { key: "primary", label: "제목" },
+  { key: "accent", label: "강조" },
+  { key: "text", label: "본문" },
+  { key: "muted", label: "보조" },
 ];
 
 export function ThemePanel({ api }: { api: EditorApi }) {
@@ -164,7 +164,7 @@ export function ThemePanel({ api }: { api: EditorApi }) {
   };
   return (
     <div className="theme-panel">
-      <p className="muted small">Changes apply to every slide. Layers you coloured by hand keep their colours.</p>
+      <p className="muted small">모든 슬라이드에 적용됩니다. 직접 색을 바꾼 레이어는 그 색을 유지합니다.</p>
       <div className="swatches">
         {COLOR_FIELDS.map((f) => (
           <label key={f.key} className="swatch">
@@ -175,24 +175,24 @@ export function ThemePanel({ api }: { api: EditorApi }) {
       </div>
       <div className="grid2">
         <label className="field">
-          <span>Heading font</span>
+          <span>제목 글꼴</span>
           <select value={t.headingFont} onChange={(e) => apply({ ...t, headingFont: e.target.value })}>
             {ALL_FONTS.map((f) => <option key={f}>{f}</option>)}
           </select>
         </label>
         <label className="field">
-          <span>Body font</span>
+          <span>본문 글꼴</span>
           <select value={t.bodyFont} onChange={(e) => apply({ ...t, bodyFont: e.target.value })}>
             {ALL_FONTS.map((f) => <option key={f}>{f}</option>)}
           </select>
         </label>
       </div>
       <label className="field">
-        <span>Art direction for new pictures</span>
+        <span>새 그림의 스타일 지시</span>
         <textarea rows={3} value={t.imageStyle} onChange={(e) => api.update((d) => { d.theme = { ...d.theme, imageStyle: e.target.value }; })} />
       </label>
       <div className="field">
-        <span>Presets</span>
+        <span>기본 테마</span>
         <div className="presets">
           {PRESET_THEMES.map((p) => (
             <button key={p.name} className="preset" onClick={() => apply(sanitizeTheme(p, korean, p))} style={{ background: p.background, color: p.primary, borderColor: p.accent }}>

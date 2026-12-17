@@ -52,17 +52,17 @@ export function lintSentence(text: string, glossaryTerms: string[] = []): LintRe
     issues.push({
       rule: "bare-term",
       severity: "error",
-      message: "Only a word or two. Write a full sentence that says what it means or why it matters.",
+      message: "단어 한두 개뿐입니다. 무엇을 뜻하는지, 왜 중요한지 완결된 문장으로 써 주세요.",
     });
   } else if (!TERMINAL.test(t)) {
-    issues.push({ rule: "fragment", severity: "error", message: "Not a complete sentence: it has no ending punctuation." });
+    issues.push({ rule: "fragment", severity: "error", message: "완결된 문장이 아닙니다. 마침표 같은 문장 부호로 끝나지 않습니다." });
   }
 
   if (HANGUL.test(t) && KO_TERSE.test(t)) {
     issues.push({
       rule: "terse-ending",
       severity: "warn",
-      message: "Note-style ending (개조식). End with a full verb, for example '~합니다' or '~했습니다'.",
+      message: "개조식 어미입니다. '~합니다', '~했습니다'처럼 서술어로 끝내 주세요.",
     });
   }
 
@@ -81,7 +81,7 @@ export function lintSentence(text: string, glossaryTerms: string[] = []): LintRe
         rule: "symbol-shorthand",
         severity: "error",
         match: m[0].trim(),
-        message: `Symbol shorthand "${m[0].trim()}". Spell out the relation in words (and, or, leads to, instead of).`,
+        message: `기호 축약 "${m[0].trim()}"이(가) 있습니다. 관계를 말로 풀어 주세요(그리고, 또는, ~로 이어져, ~ 대신).`,
       });
       break;
     }
@@ -89,7 +89,7 @@ export function lintSentence(text: string, glossaryTerms: string[] = []): LintRe
 
   const maxWords = HANGUL.test(t) ? 22 : 32;
   if (words > maxWords || t.length > 190) {
-    issues.push({ rule: "too-long", severity: "warn", message: `Long sentence (${words} words). Split it or cut detail.` });
+    issues.push({ rule: "too-long", severity: "warn", message: `문장이 깁니다(${words}단어). 나누거나 세부 내용을 줄여 주세요.` });
   }
 
   const acronyms = Array.from(new Set(t.match(/\b[A-Z][A-Z0-9]{1,6}s?\b/g) ?? []))
@@ -102,7 +102,7 @@ export function lintSentence(text: string, glossaryTerms: string[] = []): LintRe
       rule: "undefined-acronym",
       severity: "warn",
       match: undefinedAcr.join(", "),
-      message: `Acronym without explanation: ${undefinedAcr.join(", ")}. Expand it once or add it to the glossary.`,
+      message: `설명 없는 약어: ${undefinedAcr.join(", ")}. 한 번 풀어 쓰거나 용어 설명에 추가해 주세요.`,
     });
   }
 
@@ -112,13 +112,24 @@ export function lintSentence(text: string, glossaryTerms: string[] = []): LintRe
       rule: "code-identifier",
       severity: "warn",
       match: code[0],
-      message: `Code identifier "${code[0]}". Describe what it does in plain words.`,
+      message: `코드 이름 "${code[0]}"이(가) 있습니다. 무엇을 하는지 쉬운 말로 설명해 주세요.`,
     });
   }
 
   const penalty = issues.reduce((p, i) => p + (i.severity === "error" ? 25 : 10), 0);
   return { text, issues, score: Math.max(0, 100 - penalty) };
 }
+
+/** English description of each rule, sent to the model in repair requests. */
+export const RULE_FOR_MODEL: Record<LintRule, string> = {
+  fragment: "Not a complete sentence; it must have a subject and a verb and end with a period.",
+  "terse-ending": "Korean note-style ending (개조식); end with a full verb such as ~합니다.",
+  "symbol-shorthand": "Uses a symbol (/, →, &, +, ·) in place of words; spell the relation out in words.",
+  "too-long": "Too long; split it or cut detail.",
+  "bare-term": "Only a bare term; write a full sentence explaining what it means or why it matters.",
+  "undefined-acronym": "Contains an unexplained acronym; expand or explain it in the sentence.",
+  "code-identifier": "Contains a code identifier; describe what it does in plain words instead.",
+};
 
 export function lintTexts(texts: string[], glossaryTerms: string[] = []): { results: LintResult[]; score: number } {
   const results = texts.map((t) => lintSentence(t, glossaryTerms));

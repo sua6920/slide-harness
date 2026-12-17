@@ -1,0 +1,28 @@
+{
+  "name": "slide-harness",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Turn a Claude-written developer markdown file into an editable, well-designed slide deck. GPT edits the words, Gemini designs and paints, you stay in control of every layer.",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "idb-keyval": "^6.3.0",
+    "next": "^16.5.3",
+    "pptxgenjs": "^4.0.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "jszip": "^3.10.2",
+    "typescript": "^5.9.0",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Slide Harness: Product Requirements Document</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="cover">
+  <div class="kicker">Introduction to AI Programming · Assignment 3 · Product Requirements Document</div>
+  <h1>Slide Harness</h1>
+  <p class="sub">A web service that turns the markdown document a coding assistant wrote into a designed, editable slide deck, by giving each AI model the job it does best.</p>
+  <div class="meta">
+    <b>Document</b><span>PRD, version 1.0</span>
+    <b>Date</b><span>17 December 2026</span>
+    <b>Live service</b><span class="url">{{VERCEL_URL}}</span>
+    <b>Source code</b><span>https://github.com/sua6920/slide-harness</span>
+  </div>
+</div>
+
+<h2>1. Product overview</h2>
+<p><b>Main idea.</b> Developers increasingly build projects with AI coding assistants such as Claude. These assistants are very good at writing code and at documenting what they built in a markdown file. When the same assistant is asked to make a presentation, however, the result is weak: the styling is plain, lines are held together by symbols such as “/” and “→” instead of words, sentences are cut down to a single technical term, and abbreviations are left unexplained. People outside the project cannot follow such slides.</p>
+<p>Slide Harness solves this by splitting the work into roles, the way a production team would. The coding assistant remains the <b>author</b> of the facts. <b>GPT</b> acts as the <b>editor</b>: for each section of the document it picks the main takeaway and rewrites it as complete, plain sentences. <b>Gemini</b> acts as the <b>designer and illustrator</b>: it chooses one visual theme, a layout for every slide and paints pictures with no text in them. The <b>user</b> is the <b>director</b>: every text box, shape and picture is a separate layer that can be edited by hand or with a targeted AI instruction, and the finished deck is exported to PowerPoint or Google Slides.</p>
+<p><b>Problem addressed.</b> Turning a technical document into a presentation that non-specialists can understand takes hours of rewriting and formatting, and a single general-purpose AI model does not do both the writing and the visual design well.</p>
+
+<h2>2. Target users</h2>
+<table>
+  <tr><th style="width:22%">User</th><th>Needs and pain points</th><th style="width:30%">Expected usage</th></tr>
+  <tr><td><b>Students presenting projects</b><br>(for example, course project demos and capstone reviews)</td><td>Built the project with an AI assistant and have its README or summary. Need slides for a professor and classmates within a day. Find assistant-made slides hard to read and ugly, and lack design skills.</td><td>Upload the summary, pick “non-technical” or “mixed” audience, adjust a few slides, export to Google Slides to share with teammates.</td></tr>
+  <tr><td><b>Developers reporting to stakeholders</b></td><td>Need a weekly or sprint review deck for managers and clients. The facts are in a design note; the time is not there to rewrite them.</td><td>Generate a deck from the design note, fix one picture region, present directly from the browser or export to PowerPoint.</td></tr>
+  <tr><td><b>Korean-speaking teams</b></td><td>Assistant documents in Korean often use note-style endings (개조식, such as “~함”, “~됨”) that read poorly on slides, and Latin fonts cannot display Hangul.</td><td>Keep Korean as the slide language; the tool writes full “합니다” sentences and switches to Hangul-capable fonts.</td></tr>
+</table>
+
+<h2>3. Project goals</h2>
+<ol>
+  <li><b>Readable text:</b> every headline and point on a generated slide is a complete sentence; the readability check passes on at least 90% of generated sentences after the automatic repair pass.</li>
+  <li><b>Fast first draft:</b> a 10-section document becomes a complete, illustrated deck in about two minutes, with live progress for each step.</li>
+  <li><b>Full editability:</b> no text is ever baked into a picture; every element is a separate layer in the editor and in the exported PPTX.</li>
+  <li><b>Targeted AI edits:</b> the user can change one picture, or one region of one picture, without regenerating anything else.</li>
+  <li><b>Real, releasable service:</b> works with real OpenAI and Gemini APIs using the user’s own keys, stores nothing on a server, and is deployed publicly on Vercel.</li>
+  <li><b>Usable without keys:</b> a free local draft mode lets anyone try the full editor and export.</li>
+</ol>
+
+<h2>4. Core user scenario</h2>
+<div class="box clay">
+<p><b>Minji</b>, a third-year student, built a campus meal-recommendation app with Claude. Her project review with the professor is tomorrow morning. Claude left her a markdown file, <code>개발요약.md</code>, full of lines such as “메뉴 크롤러 → 매일 06:00 실행 → 메뉴 테이블 upsert”.</p>
+<ol>
+  <li>She opens Slide Harness, goes to <b>Settings</b>, pastes her OpenAI and Gemini keys and presses <b>Test and load models</b>. Both show “Key works”.</li>
+  <li>In the <b>Studio</b> she drops in the file. It is split into seven sections; she unticks “테스트” because she will not present it.</li>
+  <li>She selects the audience “Non-technical”, leaves the language on Korean and presses <b>Generate</b>. A progress list shows GPT rewriting each section, the readability gate repairing three sentences, Gemini choosing a theme and painting seven pictures.</li>
+  <li>The editor opens. The crawler line now reads “매일 아침 6시에 학교 홈페이지의 메뉴를 자동으로 가져와 저장합니다.”</li>
+  <li>On slide 4 the picture shows a laptop she does not like. She selects the picture, presses <b>Select a region</b>, drags a box around the laptop and types “replace it with a tray of Korean school lunch”. Only that region changes.</li>
+  <li>She presses <b>Export PPTX</b>, uploads the file to Google Drive and opens it with Google Slides to rehearse with her teammate.</li>
+</ol>
+</div>
+
+<h2>5. Feature list</h2>
+<table>
+  <tr><th style="width:24%">Feature</th><th>Description</th><th style="width:12%">Priority</th></tr>
+  <tr><td>Markdown upload and section review</td><td>Upload by drag and drop, file picker or paste. Split at headings without breaking code blocks. Rename or exclude sections before generation.</td><td><span class="tag must">Must-have</span></td></tr>
+  <tr><td>GPT editor pass</td><td>One request per section with a strict JSON schema: title, one-sentence takeaway, two to four supporting sentences, glossary, verbatim source lines, speaker notes and a picture idea.</td><td><span class="tag must">Must-have</span></td></tr>
+  <tr><td>Readability gate</td><td>Local checker for fragments, symbol shorthand, Korean note-style endings, long sentences, unexplained acronyms and code identifiers. Failing sentences are sent back to GPT once; remaining issues are marked in the editor.</td><td><span class="tag must">Must-have</span></td></tr>
+  <tr><td>Gemini designer pass</td><td>One theme (six colours with contrast checks, two Google Fonts, one art direction) and one of eight layouts per slide, validated against the content.</td><td><span class="tag must">Must-have</span></td></tr>
+  <tr><td>Gemini pictures</td><td>One picture per slide in the shared style, with no text in the image.</td><td><span class="tag must">Must-have</span></td></tr>
+  <tr><td>Layer editor</td><td>Select, drag, resize, snap, inline text editing, layers panel (hide, lock, reorder, rename), undo and redo, autosave.</td><td><span class="tag must">Must-have</span></td></tr>
+  <tr><td>PPTX export</td><td>16:9 file with editable text boxes, separate picture and shape layers, and speaker notes; opens in PowerPoint and Google Slides.</td><td><span class="tag must">Must-have</span></td></tr>
+  <tr><td>Settings with your own keys</td><td>Keys stored only in the browser; key test; model lists loaded from each provider.</td><td><span class="tag must">Must-have</span></td></tr>
+  <tr><td>Edit one picture or one region</td><td>Send only one layer to Gemini; or crop a region, edit it and blend it back so outside pixels never change.</td><td><span class="tag should">Should-have</span></td></tr>
+  <tr><td>Lift object to a layer, AI objects</td><td>Turn part of a picture into its own transparent layer and fill the gap; create new transparent objects in the deck style.</td><td><span class="tag should">Should-have</span></td></tr>
+  <tr><td>GPT rewrite of a text box</td><td>“Fix readability” for flagged lines, or a custom instruction such as “simpler words”.</td><td><span class="tag should">Should-have</span></td></tr>
+  <tr><td>Theme panel and layout switch</td><td>Recolour and re-font the whole deck; rebuild one slide in another layout while keeping its picture.</td><td><span class="tag should">Should-have</span></td></tr>
+  <tr><td>Local draft mode</td><td>Build a deck with local rules and a preset theme without any key.</td><td><span class="tag should">Should-have</span></td></tr>
+  <tr><td>Presenter mode, version history, backups</td><td>Full-screen presenting with keyboard control; last ten versions of every picture; deck backup and restore as a file.</td><td><span class="tag nice">Nice-to-have</span></td></tr>
+  <tr><td>Google Slides add-on</td><td>Run the same workflow inside Google Slides. Planned after launch, because Marketplace publication requires Google review.</td><td><span class="tag nice">Nice-to-have</span> (future)</td></tr>
+</table>
+
+<h2>6. Page structure</h2>
+<table>
+  <tr><th style="width:18%">Page</th><th>Purpose and main sections</th></tr>
+  <tr><td><b>Home</b> <code>/</code></td><td>Explains the value: hero with call to action, “before and after” example of assistant shorthand, the four roles, a live readability checker that works without a key, and the layer-editing features.</td></tr>
+  <tr><td><b>Studio</b> <code>/studio</code></td><td>The service itself, in four views: (1) upload and saved decks, (2) section review with options, (3) pipeline progress per step and role, (4) the editor with slide rail, canvas with toolbar, and Inspect, Layers, Slide and Theme panels.</td></tr>
+  <tr><td><b>Guide</b> <code>/guide</code></td><td>Step-by-step instructions, what each pipeline step does, editing, exporting to Google Slides, keyboard shortcuts, troubleshooting, privacy and cost.</td></tr>
+  <tr><td><b>Settings</b> <code>/settings</code></td><td>API keys (show, test, remember or session only, remove), model selection from live lists, picture resolution, default audience and language.</td></tr>
+</table>
+
+<h2>7. Technical requirements</h2>
+<ul>
+  <li><b>Framework:</b> Next.js 16 (App Router) with React 19 and TypeScript; all pages are statically generated, so there is no backend server or database.</li>
+  <li><b>Styling:</b> one hand-written CSS file with design tokens; no UI framework.</li>
+  <li><b>AI providers, called directly from the browser</b> (both APIs allow cross-origin requests, which was verified):
+    <ul>
+      <li>OpenAI Responses API with Structured Outputs (<code>text.format</code> of type <code>json_schema</code>, strict) for the editor role. Default model <code>gpt-6.2-sol</code>, low reasoning effort.</li>
+      <li>Gemini API <code>generateContent</code> with JSON output for the designer role (default <code>gemini-3.8-flash</code>) and image output for the illustrator role (default <code>gemini-nano-banana-3</code>, 16:9 and other aspect ratios, transparent backgrounds where supported).</li>
+      <li>Model IDs are user-configurable and can be loaded from each provider’s model list, because names change often.</li>
+    </ul></li>
+  <li><b>Reliability:</b> timeouts, retries with backoff for rate limits and server errors, per-step fallbacks, and readable error messages with hints.</li>
+  <li><b>Storage:</b> keys in localStorage or sessionStorage; decks and pictures in IndexedDB (idb-keyval).</li>
+  <li><b>Images:</b> HTML canvas for cropping, feathered compositing and chroma-key cut-outs.</li>
+  <li><b>Export:</b> pptxgenjs, run in the browser.</li>
+  <li><b>Quality:</b> Vitest unit and integration tests, TypeScript strict mode, production build check.</li>
+  <li><b>Deployment:</b> GitHub repository imported into Vercel; security headers set in <code>next.config.ts</code>.</li>
+</ul>
+
+<h2>8. Design requirements</h2>
+<ul>
+  <li><b>Visual style:</b> calm, editorial “paper and ink” look so the user’s slides, not the tool, stand out. Warm off-white background (#F4F1EA), near-black ink (#16140F), serif display headings (Instrument Serif) and a clean sans-serif interface font (Inter).</li>
+  <li><b>Colour as meaning:</b> each role has one colour used everywhere: clay for the author, green for GPT, blue for Gemini. Buttons, progress steps and panels that call a model use that model’s colour, so the user always knows who does what.</li>
+  <li><b>Layout:</b> marketing pages use a centred 1160 px column with cards; the editor uses a three-column workspace (slide rail, canvas, panels) that fills the screen and stacks vertically on narrow screens.</li>
+  <li><b>Navigation:</b> a sticky top bar with Home, Studio, Guide and Settings, with the current page highlighted. Inside the Studio, the flow is linear (upload → review → build → edit) with a back button at each step.</li>
+  <li><b>UX principles:</b> show before sending (review sections first); never lose work (autosave, undo, version history, per-step fallbacks); explain errors in plain words with a fix; keep everything editable; work without keys.</li>
+  <li><b>Generated slide design:</b> eight layout templates with fixed margins so text never collides with pictures; automatic font fitting; WCAG contrast checks on theme colours; only Google Fonts so decks look the same in Google Slides.</li>
+</ul>
+
+<h2>9. Milestones</h2>
+<table>
+  <tr><th style="width:24%">Milestone</th><th>Deliverable</th><th style="width:16%">Status</th></tr>
+  <tr><td>M1. PRD</td><td>This document: goals, users, features, pages, technical and design requirements.</td><td>Complete</td></tr>
+  <tr><td>M2. Core logic</td><td>Markdown splitter, readability linter, layout engine, theme rules, local draft mode, with tests.</td><td>Complete</td></tr>
+  <tr><td>M3. AI pipeline</td><td>OpenAI and Gemini clients, prompts and schemas, the harness with repair and fallbacks, request-shape tests.</td><td>Complete</td></tr>
+  <tr><td>M4. Editor prototype</td><td>Slide renderer, drag and resize, inspector, layers, undo, PPTX export.</td><td>Complete</td></tr>
+  <tr><td>M5. Final implementation</td><td>Region editing, object lifting, themes, presenter mode, Home, Guide and Settings pages, README.</td><td>Complete</td></tr>
+  <tr><td>M6. Vercel deployment</td><td>Public deployment from the GitHub repository; submission on 17 December 2026.</td><td>Complete at submission</td></tr>
+  <tr><td>Post-launch</td><td>Google Slides add-on, offline caching, shared team decks.</td><td>Planned</td></tr>
+</table>
+
+</body>
+</html>
